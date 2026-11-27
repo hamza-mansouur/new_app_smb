@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Catalogue — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --danger:#E5484D;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ===== Header sticky ===== */
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(14px, env(safe-area-inset-top)) 20px 0;
+  }
+  .h-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:24px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .sort-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:9px 13px; cursor:pointer;
+    font-weight:600; font-size:12px; color:var(--text-1);
+  }
+  .search-wrap{
+    display:flex; align-items:center; gap:9px;
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; padding:0 14px; margin-bottom:12px;
+    transition:border .15s ease;
+  }
+  .search-wrap:focus-within{ border-color:var(--accent); }
+  .search-wrap svg{ width:17px; height:17px; stroke:var(--text-3); flex-shrink:0; }
+  .search-wrap input{
+    flex:1; border:none; background:transparent; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); padding:12px 0;
+  }
+  .search-wrap input::placeholder{ color:var(--text-3); font-weight:400; }
+  .chips-scroll{
+    display:flex; gap:8px; overflow-x:auto;
+    margin:0 -20px; padding:2px 20px 12px;
+  }
+  .chips-scroll::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0;
+    font-weight:600; font-size:13px; color:var(--text-2);
+    background:var(--surface); border:1.5px solid var(--border);
+    padding:8px 16px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.active{
+    background:var(--text-1); border-color:var(--text-1); color:#fff;
+  }
+
+  /* ===== Grid ===== */
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(14px, env(safe-area-inset-top)) + 158px) 20px 120px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+  .count-row{
+    font-weight:500; font-size:12px; color:var(--text-3);
+    margin-bottom:12px;
+  }
+  .grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  }
+  .p-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; overflow:hidden; cursor:pointer;
+    position:relative;
+  }
+  .p-img{
+    height:130px; background:var(--field);
+    background-size:cover; background-position:center;
+    position:relative;
+  }
+  .p-badge{
+    position:absolute; top:8px; left:8px;
+    font-size:10.5px; font-weight:700; letter-spacing:.05em;
+    color:#fff; background:var(--accent);
+    border-radius:7px; padding:3px 7px;
+  }
+  .p-badge.promo{ background:var(--danger); }
+  .p-oos{
+    position:absolute; top:0; left:0; right:0; bottom:0;
+    background:rgba(255,255,255,.65);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .p-oos span{
+    font-weight:700; font-size:11px; letter-spacing:.04em;
+    color:var(--text-1); background:#fff;
+    border:1px solid var(--border);
+    border-radius:999px; padding:5px 12px;
+  }
+  .p-body{ padding:10px 12px 12px; }
+  .p-name{
+    font-weight:600; font-size:12.5px; color:var(--text-1);
+    line-height:1.35; margin-bottom:6px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    min-height:34px;
+  }
+  .p-row{ display:flex; align-items:center; justify-content:space-between; }
+  .p-prices{ display:flex; align-items:baseline; gap:6px; }
+  .p-price{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14.5px;
+    color:var(--text-1);
+  }
+  .p-old{
+    font-weight:500; font-size:11px; color:var(--text-3);
+    text-decoration:line-through;
+  }
+  .p-add{
+    width:28px; height:28px; border-radius:10px;
+    background:var(--accent); color:#fff; border:none;
+    font-size:16px; font-weight:700; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 5px 12px var(--accent-glow);
+  }
+  .p-add:disabled{
+    background:var(--field); color:var(--text-3); box-shadow:none; cursor:default;
+  }
+  .p-fav{
+    position:absolute; top:7px; right:7px;
+    width:29px; height:29px; border-radius:10px;
+    background:rgba(255,255,255,.94); border:none; cursor:pointer;
+    font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.14);
+  }
+  .empty{
+    text-align:center; padding:50px 20px; color:var(--text-3);
+  }
+  .empty .e-ic{ font-size:38px; margin-bottom:12px; }
+  .empty .e-t{
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:15px;
+    color:var(--text-2); margin-bottom:5px;
+  }
+  .empty .e-d{ font-weight:400; font-size:12.5px; }
+
+  /* ===== Tabbar ===== */
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; z-index:20;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; align-items:flex-end;
+    padding:8px 6px max(10px, env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; padding:4px 0;
+  }
+  .tab svg{ width:21px; height:21px; stroke:var(--text-3); fill:none; }
+  .tab .t-label{ font-weight:600; font-size:10.5px; color:var(--text-3); }
+  .tab.active svg{ stroke:var(--accent); }
+  .tab.active .t-label{ color:var(--accent); font-weight:700; }
+  .fab-wrap{
+    flex:1.1; display:flex; justify-content:center;
+  }
+  .fab-center{
+    width:60px; height:60px; border-radius:50%;
+    background:var(--accent);
+    border:5px solid var(--bg);
+    margin-top:-38px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:0 12px 28px var(--accent-glow);
+    transition:transform .15s ease;
+  }
+  .fab-center:active{ transform:scale(.93); }
+  .fab-center svg{ width:25px; height:25px; stroke:#fff; fill:none; }
+
+
+
+  /* ===== Popup ajout à une prescription ===== */
+  .sheet-overlay{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(10,10,14,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface);
+    border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    padding:10px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{
+    width:40px; height:4.5px; border-radius:3px;
+    background:var(--border); margin:0 auto 14px;
+  }
+  .sheet-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:17px;
+    color:var(--text-1); margin-bottom:14px;
+  }
+  .as-sec{
+    font-weight:700; font-size:12px; color:var(--text-3);
+    letter-spacing:.06em; margin:2px 0 8px;
+  }
+  .as-product{
+    display:flex; align-items:center; gap:11px;
+    background:var(--field); border-radius:14px;
+    padding:11px 13px; margin-bottom:14px;
+  }
+  .as-product .im{
+    width:40px; height:40px; border-radius:12px; flex-shrink:0;
+    background-size:cover; background-position:center; background-color:var(--border);
+  }
+  .as-product .nm{
+    flex:1; min-width:0; font-weight:600; font-size:13.5px; color:var(--text-1);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .dd{ position:relative; margin-bottom:14px; }
+  .dd-btn{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--field); border:1.5px solid var(--border);
+    border-radius:13px; padding:13px 14px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; color:var(--text-1);
+    text-align:left;
+  }
+  .dd-btn .ph{ color:var(--text-3); font-weight:500; }
+  .dd-btn .car{ color:var(--text-3); flex-shrink:0; }
+  .dd.open .dd-btn{ border-color:var(--accent); }
+  .dd-list{
+    display:none; position:absolute; left:0; right:0; top:calc(100% + 6px);
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; overflow:hidden; z-index:6;
+    box-shadow:0 14px 34px rgba(0,0,0,.18);
+  }
+  .dd.open .dd-list{ display:block; }
+  .dd-item{ padding:12px 14px; cursor:pointer; }
+  .dd-item + .dd-item{ border-top:1px solid var(--field); }
+  .dd-item .n{ font-weight:600; font-size:13.5px; color:var(--text-1); }
+  .dd-item .s{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .dd-item:active{ background:var(--field); }
+  .as-cta{
+    width:100%;
+    background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    padding:15px 0; border-radius:15px; cursor:pointer;
+    box-shadow:0 12px 26px var(--accent-glow);
+  }
+  .as-or{ display:flex; align-items:center; gap:12px; margin:14px 0; }
+  .as-or .line{ flex:1; height:1px; background:var(--border); }
+  .as-or .t{ font-weight:600; font-size:11px; color:var(--text-3); letter-spacing:.08em; }
+  .as-create{
+    width:100%;
+    background:var(--surface); color:var(--accent);
+    border:1.5px solid var(--accent);
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:14px;
+    padding:13px 0; border-radius:15px; cursor:pointer;
+  }
+  .as-field label{
+    display:block; font-weight:600; font-size:12.5px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .as-field input{
+    width:100%; border:1.5px solid var(--border); background:var(--field);
+    border-radius:13px; padding:13px 14px; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); margin-bottom:14px;
+  }
+  .as-field input:focus{ border-color:var(--accent); background:var(--surface); }
+
+  .toast{
+    position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:50; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="h-row">
+      <div class="h-title">Catalogue</div>
+      <div class="sort-btn" onclick="cycleSort()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"/></svg>
+        <span id="sortLabel">Nouveautés</span>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+      <input type="text" id="searchInput" placeholder="Rechercher un produit, un tag..." oninput="renderGrid()">
+    </div>
+    <div class="chips-scroll" id="chipsWrap"></div>
+  </div>
+
+  <!-- Grid -->
+  <div class="scroll">
+    <div class="count-row" id="countRow"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">
+      <div class="e-ic">🔍</div>
+      <div class="e-t">Aucun produit trouvé</div>
+      <div class="e-d">Essayez un autre mot-clé ou une autre collection.</div>
+    </div>
+  </div>
+
+  <!-- Tabbar -->
+  <div class="tabbar">
+    <div class="tab" onclick="goScreen('home')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <div class="t-label">Accueil</div>
+    </div>
+    <div class="tab" onclick="goScreen('prescriptions')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      <div class="t-label">Prescriptions</div>
+    </div>
+    <div class="fab-wrap">
+      <div class="fab-center">
+        <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      </div>
+    </div>
+    <div class="tab" onclick="goScreen('stats')">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M10 20V6M16 20V10M22 20H2"/></svg>
+      <div class="t-label">Stats</div>
+    </div>
+    <div class="tab" onclick="goScreen('clients')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.5c2.8 0 4.7 2.2 5 5.5"/></svg>
+      <div class="t-label">Clients</div>
+    </div>
+  </div>
+
+
+  <!-- Popup ajout à une prescription -->
+  <div class="sheet-overlay" id="asOverlay" onclick="closeAddSheet()"></div>
+  <div class="sheet" id="addSheet">
+    <div class="sheet-grab"></div>
+    <div id="chooseView">
+      <div class="sheet-title">Ajouter à une prescription</div>
+      <div class="as-sec">PRODUIT</div>
+      <div class="as-product">
+        <div class="im" id="asImg"></div>
+        <div class="nm" id="asName"></div>
+      </div>
+      <div class="as-sec">PRESCRIPTION</div>
+      <div class="dd" id="dd">
+        <button class="dd-btn" onclick="toggleDd()">
+          <span id="ddLabel" class="ph">Choisir une prescription</span>
+          <span class="car">▾</span>
+        </button>
+        <div class="dd-list" id="ddList"></div>
+      </div>
+      <button class="as-cta" onclick="confirmAdd()">Ajouter</button>
+      <div class="as-or"><div class="line"></div><div class="t">OU</div><div class="line"></div></div>
+      <button class="as-create" onclick="showCreateMode()">＋ Créer une nouvelle prescription</button>
+    </div>
+    <div id="createView" style="display:none">
+      <div class="sheet-title">Nouvelle prescription</div>
+      <div class="as-sec">PRODUIT</div>
+      <div class="as-product">
+        <div class="im" id="asImg2"></div>
+        <div class="nm" id="asName2"></div>
+      </div>
+      <div class="as-field">
+        <label>Nom de la prescription</label>
+        <input type="text" id="newPrescName" placeholder="Ex : Recovery Routine">
+      </div>
+      <button class="as-cta" onclick="createAndAdd()">Créer et ajouter</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="store.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  /* ---------- Données produits (simulation store Shopify) ---------- */
+  const IMG = {
+    salade: "img/whey-isolate.jpg",
+    bowl: "img/overnight-oats.jpg",
+    petitdej: "img/collagene-peptan.jpg",
+    soupe: "img/protimuscle.jpg"
+  };
+  /* Catalogue de la marque (store partagé, simulation Shopify) */
+  const products = window.SMB.PRODUCTS.map(function(p){
+    return { name:p.name, price:p.price, oldPrice:p.oldPrice || null, img:p.img, col:p.col,
+             isNew:p.isNew, stock:p.stock, pop:p.pop, date:p.date };
+  });
+  const collections = ["Tous"].concat(window.SMB.COLLECTIONS);
+  const sorts = [
+    { key:"date",  label:"Nouveautés" },
+    { key:"priceAsc",  label:"Prix ↑" },
+    { key:"priceDesc", label:"Prix ↓" },
+    { key:"pop",   label:"Popularité" }
+  ];
+  let activeCol = "Tous";
+  let sortIdx = 0;
+
+  /* ---------- Rendering ---------- */
+  function renderChips(){
+    document.getElementById("chipsWrap").innerHTML = collections.map(function(c){
+      return '<div class="chip' + (c === activeCol ? ' active' : '') + '" onclick="setCol(\'' + c + '\')">' + c + '</div>';
+    }).join("");
+  }
+  function setCol(c){ activeCol = c; renderChips(); renderGrid(); }
+
+  function cycleSort(){
+    sortIdx = (sortIdx + 1) % sorts.length;
+    document.getElementById("sortLabel").textContent = sorts[sortIdx].label;
+    renderGrid();
+  }
+
+  function getFiltered(){
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    let list = products.filter(function(p){
+      const okCol = activeCol === "Tous" || p.col === activeCol;
+      const okQ = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.col.toLowerCase().indexOf(q) !== -1;
+      return okCol && okQ;
+    });
+    const s = sorts[sortIdx].key;
+    if(s === "date"){ list.sort(function(a,b){ return b.date - a.date; }); }
+    if(s === "priceAsc"){ list.sort(function(a,b){ return a.price - b.price; }); }
+    if(s === "priceDesc"){ list.sort(function(a,b){ return b.price - a.price; }); }
+    if(s === "pop"){ list.sort(function(a,b){ return b.pop - a.pop; }); }
+    return list;
+  }
+
+  function fmt(n){ return "$" + n.toFixed(2); }
+
+  let lastList = [];
+  function openProduct(nm){
+    const pr = prodFromName(nm);
+    if(pr){ window.SMB.go("16_produit.html?id=" + pr.id + "&from=catalogue"); }
+  }
+  function openAddFromGrid(i){
+    const p = lastList[i];
+    if(p){ openAddSheet(p.name, p.img); }
+  }
+  function renderGrid(){
+    const list = getFiltered();
+    lastList = list;
+    const grid = document.getElementById("grid");
+    const empty = document.getElementById("empty");
+    document.getElementById("countRow").textContent = list.length + " produit" + (list.length > 1 ? "s" : "");
+    if(list.length === 0){
+      grid.innerHTML = ""; empty.style.display = "block"; return;
+    }
+    empty.style.display = "none";
+    grid.innerHTML = list.map(function(p, i){
+      let badge = "";
+      if(p.oldPrice){ badge = '<div class="p-badge promo">PROMO</div>'; }
+      else if(p.isNew){ badge = '<div class="p-badge">NOUVEAU</div>'; }
+      const oos = !p.stock ? '<div class="p-oos"><span>RUPTURE</span></div>' : "";
+      const old = p.oldPrice ? '<span class="p-old">' + fmt(p.oldPrice) + '</span>' : "";
+      const btn = p.stock
+        ? '<button class="p-add" onclick="event.stopPropagation(); openAddFromGrid(' + i + ')">+</button>'
+        : '<button class="p-add" disabled>+</button>';
+      return '<div class="p-card" onclick="openProduct(\'' + p.name.replace(/'/g, "\\'") + '\')">'
+        + '<div class="p-img" style="background-image:url(\'' + p.img + '\')">' + badge + oos + '<button class="p-fav" onclick="event.stopPropagation(); toggleFavP(this)">🤍</button>' + '</div>'
+        + '<div class="p-body">'
+        + '<div class="p-name">' + p.name + '</div>'
+        + '<div class="p-row"><div class="p-prices"><span class="p-price">' + fmt(p.price) + '</span>' + old + '</div>' + btn + '</div>'
+        + '</div></div>';
+    }).join("");
+  }
+
+
+  /* ===== Popup ajout à une prescription ===== */
+  /* Prescriptions réelles du store (partagé entre les écrans) */
+  let prescChoices = [];
+  function loadChoices(){
+    prescChoices = window.SMB.all().map(function(x){
+      const n = x.items.reduce(function(a, b){ return a + b.qt; }, 0);
+      return { id:x.id, nm:x.name, sub:n + " produit" + (n > 1 ? "s" : "") + " · " + (x.status === "active" ? "active" : "désactivée") };
+    });
+  }
+  function prodFromName(nm){
+    return window.SMB.productByName(nm) || window.SMB.PRODUCTS.filter(function(p){ return p.name === nm.trim(); })[0];
+  }
+  let asSelected = -1;
+  let asProdName = "";
+
+  function openAddSheet(nm, img){
+    asProdName = nm;
+    asSelected = -1;
+    document.getElementById("asName").textContent = nm;
+    document.getElementById("asName2").textContent = nm;
+    document.getElementById("asImg").style.backgroundImage = img ? "url('" + img + "')" : "none";
+    document.getElementById("asImg2").style.backgroundImage = img ? "url('" + img + "')" : "none";
+    const lbl = document.getElementById("ddLabel");
+    lbl.textContent = "Choisir une prescription";
+    lbl.classList.add("ph");
+    loadChoices();
+    renderDd();
+    document.getElementById("chooseView").style.display = "block";
+    document.getElementById("createView").style.display = "none";
+    document.getElementById("dd").classList.remove("open");
+    document.getElementById("asOverlay").classList.add("open");
+    document.getElementById("addSheet").classList.add("open");
+  }
+  function closeAddSheet(){
+    document.getElementById("asOverlay").classList.remove("open");
+    document.getElementById("addSheet").classList.remove("open");
+  }
+  function renderDd(){
+    document.getElementById("ddList").innerHTML = prescChoices.map(function(p, i){
+      return '<div class="dd-item" onclick="pickPresc(' + i + ')">'
+        + '<div class="n">' + p.nm + '</div><div class="s">' + p.sub + '</div></div>';
+    }).join("");
+  }
+  function toggleDd(){ document.getElementById("dd").classList.toggle("open"); }
+  function pickPresc(i){
+    asSelected = i;
+    const lbl = document.getElementById("ddLabel");
+    lbl.textContent = prescChoices[i].nm;
+    lbl.classList.remove("ph");
+    document.getElementById("dd").classList.remove("open");
+  }
+  function confirmAdd(){
+    if(asSelected < 0){ toast("Choisissez une prescription"); return; }
+    const pr = prodFromName(asProdName);
+    if(pr){ window.SMB.addItem(prescChoices[asSelected].id, pr.id); }
+    closeAddSheet();
+    toast("Ajouté à « " + prescChoices[asSelected].nm + " » ✓");
+  }
+  function showCreateMode(){
+    document.getElementById("chooseView").style.display = "none";
+    document.getElementById("createView").style.display = "block";
+    document.getElementById("newPrescName").value = "";
+  }
+  function createAndAdd(){
+    const nm = document.getElementById("newPrescName").value.trim();
+    if(!nm){ toast("Donnez un nom à votre prescription"); return; }
+    const pr = prodFromName(asProdName);
+    window.SMB.create(nm, pr ? [{ id:pr.id, qt:1 }] : []);
+    closeAddSheet();
+    toast("« " + nm + " » créée — produit ajouté ✓");
+  }
+
+  function toggleFavP(btn){
+    const on = btn.textContent === "❤️";
+    btn.textContent = on ? "🤍" : "❤️";
+    toast(on ? "Retiré de la wishlist" : "Ajouté à la wishlist ❤️");
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  renderChips();
+  renderGrid();
+</script>
+
+</body>
+</html>

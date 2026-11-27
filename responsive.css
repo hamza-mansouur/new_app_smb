@@ -1,0 +1,84 @@
+/* ===== Durcissement responsive — expert mobile =====
+   Cible : largeurs 320-430px et hauteurs courtes. */
+
+/* ---------- Corrections structurelles (toutes largeurs) ---------- */
+/* Troncature propre des textes dans les rows flex */
+.h-info{ min-width:0; }
+.h-status{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.greet{ min-width:0; }
+.greet .hi{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.h-row > div{ min-width:0; }
+.mark-all{ flex-shrink:0; }
+.pr-right{ flex-shrink:0; }
+
+/* Tabbar : labels qui tronquent au lieu de déborder */
+.tab{ min-width:0; padding-left:2px; padding-right:2px; }
+.tab .t-label{
+  max-width:100%; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+}
+
+/* Hero Home : la pill de taux peut passer à la ligne proprement */
+.kpi-top{ flex-wrap:wrap; gap:6px; }
+
+/* Carte raccourci code promo : pill COPY passe à la ligne si besoin */
+.sc-value{ flex-wrap:wrap; }
+
+/* Badges de statut : jamais coupés en deux lignes */
+.badge, .st{ white-space:nowrap; }
+
+/* ---------- Largeurs étroites (< 390px) ---------- */
+@media (max-width:389px){
+  /* Padding horizontal global réduit */
+  .scroll{ padding-left:16px; padding-right:16px; }
+  .header{ padding-left:16px; padding-right:16px; }
+  .topbar{ padding-left:16px; padding-right:16px; }
+  .screen{ padding-left:18px; padding-right:18px; }
+  .pv-header{ padding-left:16px; padding-right:16px; }
+  .pv-scroll{ padding-left:16px; padding-right:16px; }
+  .welcome-content{ padding-left:18px; padding-right:18px; }
+
+  /* Carrousels : marges négatives alignées sur le nouveau padding */
+  .h-scroll{ margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px; }
+  .chips-scroll{ margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px; }
+  .pv-chips{ margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px; }
+
+  /* Gros chiffres recalibrés */
+  .kpi-value{ font-size:31px; }
+  .b-value{ font-size:33px; }
+  .cp-code{ font-size:31px; letter-spacing:.09em; }
+  .kpi-hero{ padding:17px 16px; }
+  .balance{ padding:19px 16px; }
+  .rate-pill{ font-size:10.5px; padding:4px 9px; }
+
+  /* Titres d'écran */
+  .h-title{ font-size:21px; }
+  .f-title{ font-size:22px; }
+
+  /* Grille stats en 2 colonnes serrées */
+  .sh-stats{ gap:7px; }
+  .sh-stat{ padding:10px 10px; }
+}
+
+/* ---------- Très étroit (< 360px) ---------- */
+@media (max-width:359px){
+  .brand-name{ display:none; }
+  .top-icons{ gap:6px; }
+  .kpi-sub .cell + .cell{ padding-left:10px; }
+  .seg-btn{ font-size:11.5px; }
+  .status-opt{ font-size:11px; }
+}
+
+/* ---------- Écrans courts (hauteur < 720px) ---------- */
+@media (max-height:719px){
+  .w-headline{ min-height:0; font-size:23px; margin-bottom:10px; }
+  .w-desc{ min-height:0; font-size:14px; margin-bottom:18px; }
+  .logo-tile-sm{ width:56px; height:56px; border-radius:17px; margin-top:0; }
+  .logo-tile-sm svg{ width:30px; height:30px; }
+  .dots{ margin-bottom:18px; }
+  .welcome-content{ padding-top:max(40px, env(safe-area-inset-top)); }
+  .cta{ padding-top:14px; padding-bottom:14px; }
+  .cta-outline{ padding-top:13px; padding-bottom:13px; }
+  .splash-content .logo-tile{ width:88px; height:88px; }
+  .kpi-value{ font-size:31px; }
+}

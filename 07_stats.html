@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mes stats — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+    --success-soft:#E9F9EF;
+    --warn:#C77F00;
+    --warn-soft:#FFF4E0;
+    --danger:#E5484D;
+    --danger-soft:#FDEBEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ===== Header ===== */
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 0;
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:24px;
+    color:var(--text-1); letter-spacing:-.02em; margin-bottom:14px;
+  }
+  .seg{
+    display:flex; background:var(--field);
+    border-radius:13px; padding:4px; margin-bottom:14px;
+  }
+  .seg-btn{
+    flex:1; text-align:center; cursor:pointer;
+    font-weight:600; font-size:12.5px; color:var(--text-2);
+    padding:9px 0; border-radius:10px;
+    transition:all .18s ease;
+  }
+  .seg-btn.active{
+    background:#fff; color:var(--text-1); font-weight:700;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+
+  /* ===== Scroll ===== */
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 108px) 20px 110px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  /* ===== KPI hero ===== */
+  .kpi-hero{
+    background:var(--accent);
+    border-radius:22px; padding:18px 20px;
+    color:#fff; margin-bottom:10px;
+    box-shadow:0 14px 32px var(--accent-glow);
+    position:relative; overflow:hidden;
+  }
+  .kpi-hero::after{
+    content:''; position:absolute; top:-40px; right:-40px;
+    width:140px; height:140px; border-radius:50%;
+    background:rgba(255,255,255,.09);
+  }
+  .kpi-label{ font-weight:600; font-size:12px; opacity:.85; margin-bottom:5px; }
+  .kpi-value{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:34px;
+    letter-spacing:-.03em; line-height:1;
+  }
+  .kpi-trend{
+    display:inline-flex; align-items:center; gap:5px;
+    font-weight:600; font-size:11.5px;
+    background:rgba(255,255,255,.18);
+    border-radius:999px; padding:4px 10px; margin-top:9px;
+  }
+
+  /* ===== KPI grid ===== */
+  .kpi-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+    margin-bottom:14px;
+  }
+  .kpi-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:17px; padding:13px 15px;
+  }
+  .kpi-card .ic{
+    width:30px; height:30px; border-radius:10px;
+    background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; margin-bottom:8px;
+  }
+  .kpi-card .v{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:19px;
+    color:var(--text-1); letter-spacing:-.01em;
+  }
+  .kpi-card .l{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+
+  /* ===== Chart ===== */
+  .card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:16px; margin-bottom:14px;
+  }
+  .card-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    color:var(--text-1); margin-bottom:14px;
+  }
+  .chart{
+    display:flex; align-items:flex-end; gap:6px; height:120px;
+  }
+  .bar-wrap{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+    height:100%; justify-content:flex-end;
+  }
+  .bar{
+    width:100%; max-width:26px; border-radius:7px 7px 3px 3px;
+    background:var(--accent-soft);
+    transition:height .4s ease;
+    position:relative;
+  }
+  .bar.hl{ background:var(--accent); box-shadow:0 6px 14px var(--accent-glow); }
+  .bar-label{ font-weight:600; font-size:10.5px; color:var(--text-3); }
+
+  /* ===== Tops ===== */
+  .top-switch{ display:flex; gap:8px; margin-bottom:12px; }
+  .top-chip{
+    font-weight:600; font-size:12.5px; color:var(--text-2);
+    background:var(--surface); border:1.5px solid var(--border);
+    padding:8px 15px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .top-chip.active{ background:var(--text-1); border-color:var(--text-1); color:#fff; }
+  .top-item{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 0;
+  }
+  .top-item + .top-item{ border-top:1px solid var(--field); }
+  .rank{
+    width:26px; height:26px; border-radius:9px; flex-shrink:0;
+    background:var(--field);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:12px; color:var(--text-2);
+  }
+  .rank.r1{ background:#FFF3D6; color:#B8860B; }
+  .rank.r2{ background:#F0F0F2; color:#8A8A94; }
+  .rank.r3{ background:#FBEBDD; color:#B26B3C; }
+  .top-name{ flex:1; font-weight:600; font-size:13.5px; color:var(--text-1); min-width:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top-sub{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .top-val{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+    color:var(--text-1); flex-shrink:0;
+  }
+
+  /* ===== Ventes ===== */
+  .sale{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 0; cursor:pointer;
+  }
+  .sale + .sale{ border-top:1px solid var(--field); }
+  .sale .im{
+    width:42px; height:42px; border-radius:13px; flex-shrink:0;
+    background-size:cover; background-position:center;
+  }
+  .sale-info{ flex:1; min-width:0; }
+  .sale-name{
+    font-weight:600; font-size:13px; color:var(--text-1);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sale-meta{
+    display:flex; align-items:center; gap:6px;
+    font-weight:500; font-size:11px; color:var(--text-3); margin-top:2px;
+  }
+  .src{
+    font-weight:700; font-size:10.5px; letter-spacing:.04em;
+    border-radius:6px; padding:2px 6px;
+    background:var(--accent-soft); color:var(--accent);
+  }
+  .sale-right{ text-align:right; flex-shrink:0; }
+  .sale-com{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+    color:var(--success);
+  }
+  .st{
+    font-weight:700; font-size:10.5px; letter-spacing:.04em;
+    border-radius:6px; padding:2.5px 7px; display:inline-block; margin-top:3px;
+  }
+  .st.ok{ background:var(--success-soft); color:var(--success); }
+  .st.wait{ background:var(--warn-soft); color:var(--warn); }
+  .st.disp{ background:var(--danger-soft); color:var(--danger); }
+
+  /* ===== Tabbar ===== */
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; z-index:20;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; align-items:flex-end;
+    padding:8px 6px max(10px, env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; padding:4px 0;
+  }
+  .tab svg{ width:21px; height:21px; stroke:var(--text-3); fill:none; }
+  .tab .t-label{ font-weight:600; font-size:10.5px; color:var(--text-3); }
+  .tab.active svg{ stroke:var(--accent); }
+  .tab.active .t-label{ color:var(--accent); font-weight:700; }
+  .fab-wrap{
+    flex:1.1; display:flex; justify-content:center;
+  }
+  .fab-center{
+    width:60px; height:60px; border-radius:50%;
+    background:var(--accent);
+    border:5px solid var(--bg);
+    margin-top:-38px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:0 12px 28px var(--accent-glow);
+    transition:transform .15s ease;
+  }
+  .fab-center:active{ transform:scale(.93); }
+  .fab-center svg{ width:25px; height:25px; stroke:#fff; fill:none; }
+
+
+
+  /* ===== Card header avec lien ===== */
+  .card-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .card-head .card-title{ margin-bottom:0; }
+  .see-all{
+    font-weight:600; font-size:12.5px; color:var(--accent); cursor:pointer;
+  }
+
+  /* ===== Bottom sheet période perso ===== */
+  .sheet-overlay{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(10,10,14,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface);
+    border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    padding:10px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{
+    width:40px; height:4.5px; border-radius:3px;
+    background:var(--border); margin:0 auto 16px;
+  }
+  .sheet-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:17px;
+    color:var(--text-1); margin-bottom:16px;
+  }
+  .d-row{ display:flex; gap:10px; margin-bottom:18px; }
+  .d-field{ flex:1; }
+  .d-field label{
+    display:block; font-weight:600; font-size:12px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .d-field input{
+    width:100%; border:1.5px solid var(--border); background:var(--field);
+    border-radius:13px; padding:12px 12px; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1);
+  }
+  .d-field input:focus{ border-color:var(--accent); background:#fff; }
+  .sheet-cta{
+    width:100%; background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    padding:15px 0; border-radius:15px; cursor:pointer;
+    box-shadow:0 12px 26px var(--accent-glow);
+  }
+
+  /* ===== Vue Toutes les ventes ===== */
+  .page-view{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:35;
+    background:var(--bg);
+    transform:translateX(103%);
+    transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    display:flex; flex-direction:column;
+  }
+  .page-view.open{ transform:translateX(0); }
+  .pv-header{
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 0;
+    background:var(--bg);
+  }
+  .pv-row{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .pv-back{
+    width:42px; height:42px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .pv-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:20px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .pv-chips{
+    display:flex; gap:8px; overflow-x:auto;
+    margin:0 -20px; padding:2px 20px 12px;
+  }
+  .pv-chips::-webkit-scrollbar{ display:none; }
+  .pv-scroll{
+    flex:1; overflow-y:auto; padding:4px 20px 30px;
+  }
+  .pv-scroll::-webkit-scrollbar{ display:none; }
+  .group-label{
+    font-weight:700; font-size:11.5px; color:var(--text-3);
+    letter-spacing:.06em; margin:16px 0 4px;
+  }
+  .pv-count{
+    font-weight:500; font-size:12px; color:var(--text-3); margin-top:4px;
+  }
+
+  .toast{
+    position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:60; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="h-title">Mes stats</div>
+    <div class="seg" id="seg"></div>
+  </div>
+
+  <!-- Contenu -->
+  <div class="scroll">
+
+    <div class="kpi-hero">
+      <div class="kpi-label">Commissions gagnées</div>
+      <div class="kpi-value" id="heroVal"></div>
+      <div class="kpi-trend" id="heroTrend"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card">
+      <div class="card-title" id="chartTitle">Évolution des gains</div>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tops</div>
+      <div class="top-switch" id="topSwitch"></div>
+      <div id="topList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Dernières ventes</div>
+        <div class="see-all" onclick="openSalesView()">Tout voir ›</div>
+      </div>
+      <div id="salesList"></div>
+    </div>
+
+  </div>
+
+  <!-- Sheet période personnalisée -->
+  <div class="sheet-overlay" id="dateOverlay" onclick="closeDateSheet()"></div>
+  <div class="sheet" id="dateSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-title">Période personnalisée</div>
+    <div class="d-row">
+      <div class="d-field">
+        <label>Du</label>
+        <input type="date" id="dateFrom" value="2026-06-12">
+      </div>
+      <div class="d-field">
+        <label>Au</label>
+        <input type="date" id="dateTo" value="2026-07-10">
+      </div>
+    </div>
+    <button class="sheet-cta" onclick="applyCustom()">Appliquer</button>
+  </div>
+
+  <!-- Vue Toutes les ventes -->
+  <div class="page-view" id="salesView">
+    <div class="pv-header">
+      <div class="pv-row">
+        <button class="pv-back" onclick="closeSalesView()">←</button>
+        <div>
+          <div class="pv-title">Toutes les ventes</div>
+          <div class="pv-count" id="pvCount"></div>
+        </div>
+      </div>
+      <div class="pv-chips" id="pvChips"></div>
+    </div>
+    <div class="pv-scroll" id="pvList"></div>
+  </div>
+
+  <!-- Tabbar -->
+  <div class="tabbar">
+    <div class="tab" onclick="goScreen('home')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <div class="t-label">Accueil</div>
+    </div>
+    <div class="tab" onclick="goScreen('prescriptions')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      <div class="t-label">Prescriptions</div>
+    </div>
+    <div class="fab-wrap">
+      <div class="fab-center" onclick="goScreen('catalogue')">
+        <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      </div>
+    </div>
+    <div class="tab active">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M10 20V6M16 20V10M22 20H2"/></svg>
+      <div class="t-label">Stats</div>
+    </div>
+    <div class="tab" onclick="goScreen('clients')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.5c2.8 0 4.7 2.2 5 5.5"/></svg>
+      <div class="t-label">Clients</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  const IMG = {
+    salade: "img/whey-isolate.jpg",
+    bowl: "img/overnight-oats.jpg",
+    petitdej: "img/collagene-peptan.jpg",
+    soupe: "img/protimuscle.jpg"
+  };
+
+  /* ---------- Données par période ---------- */
+  const periods = [
+    {
+      key:"week", label:"7 j",
+      hero:"$286", trend:"▲ +12% vs semaine passée",
+      kpis:{ clics:"412", ventes:"9", ca:"$1,240", bonus:"$25" },
+      chartTitle:"Gains par jour",
+      bars:[ {l:"L",v:32},{l:"M",v:48},{l:"M",v:22},{l:"J",v:65},{l:"V",v:40},{l:"S",v:54},{l:"D",v:25} ]
+    },
+    {
+      key:"month", label:"30 j",
+      hero:"$1,248", trend:"▲ +18% vs juin",
+      kpis:{ clics:"1 830", ventes:"42", ca:"$5,410", bonus:"$150" },
+      chartTitle:"Gains par semaine",
+      bars:[ {l:"S1",v:240},{l:"S2",v:315},{l:"S3",v:407},{l:"S4",v:286} ]
+    },
+    {
+      key:"quarter", label:"3 mois",
+      hero:"$3,962", trend:"▲ +31% vs trimestre passé",
+      kpis:{ clics:"5 120", ventes:"127", ca:"$16,830", bonus:"$420" },
+      chartTitle:"Gains par mois",
+      bars:[ {l:"Mai",v:1180},{l:"Juin",v:1534},{l:"Juil",v:1248} ]
+    }
+    ,{
+      key:"custom", label:"Perso",
+      hero:"$842", trend:"P\u00e9riode personnalis\u00e9e",
+      kpis:{ clics:"1 204", ventes:"28", ca:"$3,610", bonus:"$85" },
+      chartTitle:"Gains par semaine",
+      bars:[ {l:"S1",v:170},{l:"S2",v:205},{l:"S3",v:188},{l:"S4",v:279} ]
+    }
+  ];
+  let activePeriod = 1;
+
+  const tops = {
+    presc: [
+      { nm:"Hyrox Prep", sub:"31 ventes", val:"$1,020" },
+      { nm:"Post-Training Recovery", sub:"23 ventes", val:"$486" },
+      { nm:"Muscle Gain Stack", sub:"15 ventes", val:"$312" }
+    ],
+    prod: [
+      { nm:"Collagène Peptides Peptan®", sub:"28 unités", val:"$1,372" },
+      { nm:"Bêta-Alanine Carnosyn®", sub:"19 unités", val:"$568" },
+      { nm:"Whey Native Protimuscle®", sub:"24 unités", val:"$310" }
+    ],
+    clients: [
+      { nm:"Sophie L.", sub:"7 commandes", val:"$389" },
+      { nm:"Karim B.", sub:"5 commandes", val:"$274" },
+      { nm:"Julie M.", sub:"4 commandes", val:"$196" }
+    ]
+  };
+  const topLabels = [ {key:"presc", label:"Prescriptions"}, {key:"prod", label:"Produits"}, {key:"clients", label:"Clients"} ];
+  let activeTop = "presc";
+
+  const sales = [
+    { img:"img/collagene-peptan.jpg", nm:"Collagène Peptides Peptan®", date:"Auj. 14:32", src:"LIEN", com:"+$9.80", st:"wait", stL:"EN ATTENTE" },
+    { img:"img/protimuscle.jpg", nm:"Whey Native Protimuscle® × 2", date:"Auj. 09:15", src:"CODE", com:"+$5.16", st:"ok", stL:"VALIDÉE" },
+    { img:"img/overnight-oats.jpg", nm:"Overnight Oats", date:"Hier 18:47", src:"LIEN", com:"+$3.90", st:"ok", stL:"VALIDÉE" },
+    { img:"img/whey-isolate.jpg", nm:"Whey Native Isolate", date:"Hier 11:02", src:"LIEN", com:"+$6.98", st:"disp", stL:"REJETÉE" },
+    { img:"img/multivit-max.jpg", nm:"Multivitamines Max", date:"12 juil. 16:20", src:"CODE", com:"+$4.98", st:"ok", stL:"VALIDÉE" }
+  ];
+
+  /* ---------- Rendu ---------- */
+  function renderSeg(){
+    document.getElementById("seg").innerHTML = periods.map(function(p, i){
+      return '<div class="seg-btn' + (i === activePeriod ? ' active' : '') + '" onclick="setPeriod(' + i + ')">' + p.label + '</div>';
+    }).join("");
+  }
+  function setPeriod(i){
+    if(periods[i].key === "custom"){ openDateSheet(); return; }
+    activePeriod = i; renderSeg(); renderStats();
+  }
+
+  /* ---------- Période personnalisée ---------- */
+  function openDateSheet(){
+    document.getElementById("dateOverlay").classList.add("open");
+    document.getElementById("dateSheet").classList.add("open");
+  }
+  function closeDateSheet(){
+    document.getElementById("dateOverlay").classList.remove("open");
+    document.getElementById("dateSheet").classList.remove("open");
+  }
+  function fmtDate(v){
+    if(!v){ return ""; }
+    const p = v.split("-");
+    const months = ["janv.","f\u00e9vr.","mars","avr.","mai","juin","juil.","ao\u00fbt","sept.","oct.","nov.","d\u00e9c."];
+    return parseInt(p[2], 10) + " " + months[parseInt(p[1], 10) - 1];
+  }
+  function applyCustom(){
+    const d1 = document.getElementById("dateFrom").value;
+    const d2 = document.getElementById("dateTo").value;
+    if(!d1 || !d2){ toast("Choisissez les deux dates"); return; }
+    const idx = periods.length - 1;
+    periods[idx].trend = "Du " + fmtDate(d1) + " au " + fmtDate(d2);
+    activePeriod = idx;
+    renderSeg(); renderStats(); closeDateSheet();
+  }
+
+  function renderStats(){
+    const p = periods[activePeriod];
+    document.getElementById("heroVal").textContent = p.hero;
+    document.getElementById("heroTrend").textContent = p.trend;
+    document.getElementById("kpiGrid").innerHTML =
+      '<div class="kpi-card"><div class="ic">👆</div><div class="v">' + p.kpis.clics + '</div><div class="l">Clics générés</div></div>'
+      + '<div class="kpi-card"><div class="ic">🛍</div><div class="v">' + p.kpis.ventes + '</div><div class="l">Ventes attribuées</div></div>'
+      + '<div class="kpi-card"><div class="ic">📈</div><div class="v">' + p.kpis.ca + '</div><div class="l">CA généré</div></div>'
+      + '<div class="kpi-card"><div class="ic">🎁</div><div class="v">' + p.kpis.bonus + '</div><div class="l">Bonus challenges</div></div>';
+    document.getElementById("chartTitle").textContent = p.chartTitle;
+    const max = Math.max.apply(null, p.bars.map(function(b){ return b.v; }));
+    const maxIdx = p.bars.map(function(b){ return b.v; }).indexOf(max);
+    document.getElementById("chart").innerHTML = p.bars.map(function(b, i){
+      const h = Math.round((b.v / max) * 100);
+      return '<div class="bar-wrap"><div class="bar' + (i === maxIdx ? ' hl' : '') + '" style="height:' + h + '%"></div>'
+        + '<div class="bar-label">' + b.l + '</div></div>';
+    }).join("");
+  }
+
+  function renderTopSwitch(){
+    document.getElementById("topSwitch").innerHTML = topLabels.map(function(t){
+      return '<div class="top-chip' + (t.key === activeTop ? ' active' : '') + '" onclick="setTop(\'' + t.key + '\')">' + t.label + '</div>';
+    }).join("");
+  }
+  function setTop(k){ activeTop = k; renderTopSwitch(); renderTopList(); }
+  function renderTopList(){
+    document.getElementById("topList").innerHTML = tops[activeTop].map(function(t, i){
+      return '<div class="top-item"><div class="rank r' + (i+1) + '">' + (i+1) + '</div>'
+        + '<div style="flex:1;min-width:0"><div class="top-name">' + t.nm + '</div><div class="top-sub">' + t.sub + '</div></div>'
+        + '<div class="top-val">' + t.val + '</div></div>';
+    }).join("");
+  }
+
+  function renderSales(){
+    document.getElementById("salesList").innerHTML = sales.map(function(s){
+      return '<div class="sale" onclick="toast(\'Détail de la vente — à venir\')">'
+        + '<div class="im" style="background-image:url(\'' + s.img + '\')"></div>'
+        + '<div class="sale-info"><div class="sale-name">' + s.nm + '</div>'
+        + '<div class="sale-meta">' + s.date + (s.src === "CODE" ? ' <span class="src">CODE PROMO</span>' : '') + '</div></div>'
+        + '<div class="sale-right"><div class="sale-com">' + s.com + '</div>'
+        + '<span class="st ' + s.st + '">' + s.stL + '</span></div></div>';
+    }).join("");
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  /* ---------- Toutes les ventes ---------- */
+  const allSales = [
+    { g:"AUJOURD'HUI", items:[
+      { img:IMG.petitdej, nm:"Coffret Vitalit\u00e9 30 jours", date:"14:32", src:"LIEN", com:"+$9.80", st:"wait", stL:"EN ATTENTE" },
+      { img:IMG.soupe, nm:"Soupe Prot\u00e9in\u00e9e R\u00e9cup' \u00d7 2", date:"09:15", src:"CODE", com:"+$5.16", st:"ok", stL:"VALID\u00c9E" }
+    ]},
+    { g:"HIER", items:[
+      { img:IMG.bowl, nm:"Bowl \u00c9nergie — Mix Petit-D\u00e9j", date:"18:47", src:"LIEN", com:"+$3.90", st:"ok", stL:"VALID\u00c9E" },
+      { img:"img/whey-isolate.jpg", nm:"Whey Native Isolate", date:"11:02", src:"LIEN", com:"+$6.98", st:"disp", stL:"REJET\u00c9E" }
+    ]},
+    { g:"12 JUILLET", items:[
+      { img:IMG.petitdej, nm:"Mix Petit-D\u00e9j Fitness", date:"16:20", src:"CODE", com:"+$4.98", st:"ok", stL:"VALID\u00c9E" },
+      { img:IMG.salade, nm:"Salade Prot\u00e9in\u00e9e Pr\u00eate \u00d7 3", date:"12:44", src:"LIEN", com:"+$6.90", st:"ok", stL:"VALID\u00c9E" }
+    ]},
+    { g:"10 JUILLET", items:[
+      { img:IMG.soupe, nm:"Infusion D\u00e9tente & Sommeil", date:"19:08", src:"CODE", com:"+$1.98", st:"ok", stL:"VALID\u00c9E" },
+      { img:IMG.bowl, nm:"Bowl R\u00e9cup\u00e9ration Cacao", date:"08:31", src:"LIEN", com:"+$3.38", st:"wait", stL:"EN ATTENTE" },
+      { img:IMG.petitdej, nm:"Coffret Vitalit\u00e9 30 jours", date:"07:55", src:"LIEN", com:"+$9.80", st:"ok", stL:"VALID\u00c9E" }
+    ]}
+  ];
+  const pvFilters = [
+    { key:"all", label:"Toutes" },
+    { key:"ok", label:"Valid\u00e9es" },
+    { key:"wait", label:"En attente" },
+    { key:"disp", label:"Rejet\u00e9es" }
+  ];
+  let pvFilter = "all";
+
+  function openSalesView(){
+    document.getElementById("salesView").classList.add("open");
+    renderPvChips(); renderPvList();
+  }
+  function closeSalesView(){
+    document.getElementById("salesView").classList.remove("open");
+  }
+  function renderPvChips(){
+    document.getElementById("pvChips").innerHTML = pvFilters.map(function(f){
+      return '<div class="top-chip' + (f.key === pvFilter ? ' active' : '') + '" onclick="setPvFilter(\'' + f.key + '\')">' + f.label + '</div>';
+    }).join("");
+  }
+  function setPvFilter(k){ pvFilter = k; renderPvChips(); renderPvList(); }
+  function saleRow(s){
+    return '<div class="sale" onclick="toast(\'D\u00e9tail de la vente — \u00e0 venir\')">'
+      + '<div class="im" style="background-image:url(\'' + s.img + '\')"></div>'
+      + '<div class="sale-info"><div class="sale-name">' + s.nm + '</div>'
+      + '<div class="sale-meta">' + s.date + (s.src === "CODE" ? ' <span class="src">CODE PROMO</span>' : '') + '</div></div>'
+      + '<div class="sale-right"><div class="sale-com">' + s.com + '</div>'
+      + '<span class="st ' + s.st + '">' + s.stL + '</span></div></div>';
+  }
+  function renderPvList(){
+    let total = 0;
+    const html = allSales.map(function(gr){
+      const items = gr.items.filter(function(s){ return pvFilter === "all" || s.st === pvFilter; });
+      if(items.length === 0){ return ""; }
+      total += items.length;
+      return '<div class="group-label">' + gr.g + '</div>'
+        + '<div class="card" style="margin-bottom:4px">' + items.map(saleRow).join("") + '</div>';
+    }).join("");
+    document.getElementById("pvList").innerHTML = html || '<div style="text-align:center;padding:50px 0;color:var(--text-3);font-size:13px">Aucune vente pour ce filtre</div>';
+    document.getElementById("pvCount").textContent = total + " vente" + (total > 1 ? "s" : "") + " sur la p\u00e9riode";
+  }
+
+  renderSeg();
+  renderStats();
+  renderTopSwitch();
+  renderTopList();
+  renderSales();
+</script>
+
+</body>
+</html>

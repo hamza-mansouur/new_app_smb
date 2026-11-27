@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mes prescriptions — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+    --success-soft:#E9F9EF;
+    --warn:#F5A623;
+    --warn-soft:#FFF4E0;
+    --danger:#E5484D;
+    --danger-soft:#FDEBEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ===== Header ===== */
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 0;
+  }
+  .h-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:24px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .new-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--accent); color:#fff; border:none;
+    border-radius:13px; padding:10px 15px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px;
+    box-shadow:0 8px 20px var(--accent-glow);
+  }
+  .chips-scroll{
+    display:flex; gap:8px; overflow-x:auto;
+    margin:0 -20px; padding:2px 20px 12px;
+  }
+  .chips-scroll::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0;
+    font-weight:600; font-size:13px; color:var(--text-2);
+    background:var(--surface); border:1.5px solid var(--border);
+    padding:8px 16px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.active{ background:var(--text-1); border-color:var(--text-1); color:#fff; }
+
+  /* ===== Liste ===== */
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 112px) 20px 110px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+  .presc-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:16px; margin-bottom:12px; cursor:pointer;
+  }
+  .pc-top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .pc-name{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    color:var(--text-1); letter-spacing:-.01em; margin-bottom:3px;
+  }
+  .pc-date{ font-weight:500; font-size:11.5px; color:var(--text-3); }
+  .badge{
+    font-weight:700; font-size:11px; letter-spacing:.05em;
+    border-radius:999px; padding:5px 11px; flex-shrink:0;
+  }
+  .badge.active{ background:var(--success-soft); color:var(--success); }
+  .badge.off{ background:var(--field); color:var(--text-3); }
+  .pc-mid{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:13px;
+  }
+  .thumbs{ display:flex; }
+  .thumb{
+    width:38px; height:38px; border-radius:12px;
+    background-size:cover; background-position:center;
+    border:2.5px solid #fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+  }
+  .thumb + .thumb{ margin-left:-10px; }
+  .thumb.more{
+    background:var(--field);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:11px; color:var(--text-2);
+  }
+  .pc-share{
+    display:flex; align-items:center; gap:6px;
+    background:var(--accent-soft); color:var(--accent); border:none;
+    border-radius:11px; padding:9px 14px; cursor:pointer;
+    font-weight:700; font-size:12px;
+  }
+  .pc-stats{
+    display:flex; border-top:1px solid var(--border); padding-top:12px;
+  }
+  .pc-stat{ flex:1; }
+  .pc-stat + .pc-stat{ border-left:1px solid var(--border); padding-left:14px; }
+  .pc-stat .v{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    color:var(--text-1);
+  }
+  .pc-stat .l{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+
+  .empty{ text-align:center; padding:50px 20px; color:var(--text-3); }
+  .empty .e-ic{ font-size:38px; margin-bottom:12px; }
+  .empty .e-t{
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:15px;
+    color:var(--text-2); margin-bottom:5px;
+  }
+  .empty .e-d{ font-weight:400; font-size:12.5px; }
+
+  /* ===== Bottom sheet ===== */
+  .sheet-overlay{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(10,10,14,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface);
+    border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    max-height:86%;
+    display:flex; flex-direction:column;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{
+    width:40px; height:4.5px; border-radius:3px;
+    background:var(--border); margin:10px auto 4px; flex-shrink:0;
+  }
+  .sheet-scroll{
+    overflow-y:auto; padding:8px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .sheet-scroll::-webkit-scrollbar{ display:none; }
+  .sh-top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    margin-bottom:4px;
+  }
+  .sh-name{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:19px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .sh-date{ font-weight:500; font-size:12px; color:var(--text-3); margin:3px 0 16px; }
+
+  .sh-stats{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;
+  }
+  .sh-stat{
+    background:var(--field); border-radius:15px; padding:13px 14px;
+  }
+  .sh-stat .v{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:19px;
+    color:var(--text-1);
+  }
+  .sh-stat .l{ font-weight:500; font-size:11px; color:var(--text-2); margin-top:2px; }
+  .sh-stat.hl{ background:var(--accent-soft); }
+  .sh-stat.hl .v{ color:var(--accent); }
+
+  .sh-sec{
+    font-weight:700; font-size:12px; color:var(--text-3);
+    letter-spacing:.06em; margin:4px 0 9px;
+  }
+  .sh-products{ margin-bottom:16px; }
+  .sh-note{
+    background:var(--accent-soft); color:var(--text-1);
+    border-radius:14px; padding:11px 13px; margin:-4px 0 16px;
+    font-weight:500; font-size:12.5px; line-height:1.45;
+  }
+  .sh-prod{
+    display:flex; align-items:center; gap:11px;
+    padding:8px 0;
+  }
+  .sh-prod + .sh-prod{ border-top:1px solid var(--field); }
+  .sh-prod .im{
+    width:42px; height:42px; border-radius:13px; flex-shrink:0;
+    background-size:cover; background-position:center;
+  }
+  .sh-prod .nm{ flex:1; font-weight:600; font-size:13px; color:var(--text-1); }
+  .sh-prod .qt{ font-weight:600; font-size:12px; color:var(--text-3); }
+
+  .link-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--field); border-radius:14px;
+    padding:12px 14px; margin-bottom:10px;
+  }
+  .link-row .url{
+    flex:1; font-weight:500; font-size:12px; color:var(--text-2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .link-row .cp{
+    font-weight:700; font-size:11px; color:var(--accent);
+    background:var(--accent-soft); border:none; border-radius:9px;
+    padding:6px 11px; cursor:pointer;
+  }
+  .btn-row{ display:flex; gap:10px; margin-bottom:18px; }
+  .btn-half{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:13.5px;
+    padding:14px 0; border-radius:14px; cursor:pointer; border:none;
+  }
+  .btn-share{ background:var(--accent); color:#fff; box-shadow:0 10px 22px var(--accent-glow); }
+  .btn-qr{ background:var(--text-1); color:#fff; }
+
+  .actions{ border-top:1px solid var(--border); padding-top:6px; }
+  .action{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 2px; cursor:pointer;
+    font-weight:600; font-size:14px; color:var(--text-1);
+  }
+  .action + .action{ border-top:1px solid var(--field); }
+  .action .a-ic{
+    width:34px; height:34px; border-radius:11px;
+    background:var(--field);
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  .action.danger{ color:var(--danger); }
+  .action.danger .a-ic{ background:var(--danger-soft); }
+
+  /* Création */
+  .as-field label{
+    display:block; font-weight:600; font-size:12.5px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .as-field input{
+    width:100%; border:1.5px solid var(--border); background:var(--field);
+    border-radius:13px; padding:13px 14px; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .as-field input:focus{ border-color:var(--accent); background:var(--surface); }
+  .create-hint{
+    font-weight:500; font-size:12px; color:var(--text-3);
+    line-height:1.5; margin-bottom:14px;
+  }
+  .create-cta{
+    width:100%;
+    background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    padding:15px 0; border-radius:15px; cursor:pointer;
+    box-shadow:0 12px 26px var(--accent-glow);
+  }
+
+  /* ===== Tabbar ===== */
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; z-index:20;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; align-items:flex-end;
+    padding:8px 6px max(10px, env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; padding:4px 0;
+  }
+  .tab svg{ width:21px; height:21px; stroke:var(--text-3); fill:none; }
+  .tab .t-label{ font-weight:600; font-size:10.5px; color:var(--text-3); }
+  .tab.active svg{ stroke:var(--accent); }
+  .tab.active .t-label{ color:var(--accent); font-weight:700; }
+  .fab-wrap{
+    flex:1.1; display:flex; justify-content:center;
+  }
+  .fab-center{
+    width:60px; height:60px; border-radius:50%;
+    background:var(--accent);
+    border:5px solid var(--bg);
+    margin-top:-38px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:0 12px 28px var(--accent-glow);
+    transition:transform .15s ease;
+  }
+  .fab-center:active{ transform:scale(.93); }
+  .fab-center svg{ width:25px; height:25px; stroke:#fff; fill:none; }
+
+
+  .toast{
+    position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:60; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="h-row">
+      <div class="h-title">Mes prescriptions</div>
+      <button class="new-btn" onclick="S.go('15_builder.html')">＋ Nouvelle</button>
+    </div>
+    <div class="chips-scroll" id="chipsWrap"></div>
+  </div>
+
+  <!-- Liste -->
+  <div class="scroll">
+    <div id="list"></div>
+    <div class="empty" id="empty" style="display:none">
+      <div class="e-ic">📋</div>
+      <div class="e-t">Aucune prescription ici</div>
+      <div class="e-d">Changez de filtre ou créez votre première prescription.</div>
+    </div>
+  </div>
+
+  <!-- Bottom sheet détail -->
+  <div class="sheet-overlay" id="overlay" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sh-top">
+        <div class="sh-name" id="shName"></div>
+        <div class="badge" id="shBadge"></div>
+      </div>
+      <div class="sh-date" id="shDate"></div>
+
+      <div class="sh-stats" id="shStats"></div>
+
+      <div class="sh-sec" style="display:flex;justify-content:space-between;align-items:center">PRODUITS INCLUS <span class="lv-link" id="prodSeeAll" onclick="openAllProducts()">Tout voir ›</span></div>
+      <div class="sh-products" id="shProducts"></div>
+
+      <div class="sh-note" id="shNote" style="display:none"></div>
+      <div class="sh-sec">LIEN DE PRESCRIPTION</div>
+      <div class="link-row">
+        <div class="url" id="shUrl"></div>
+        <button class="cp" onclick="copyLink()">COPIER</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-half btn-share" onclick="sharePresc(openIdx)">↗ Partager</button>
+        <button class="btn-half btn-qr" onclick="sharePresc(openIdx, 'qr')">▦ QR code</button>
+      </div>
+
+      <div class="actions">
+        <div class="action" onclick="editPresc()">
+          <div class="a-ic">✏️</div> Modifier (nom, produits, message)
+        </div>
+        <div class="action" onclick="duplicate()">
+          <div class="a-ic">📄</div> Dupliquer
+        </div>
+        <div class="action" id="toggleAction" onclick="toggleActive()">
+          <div class="a-ic">⏸</div> <span id="toggleLabel">Désactiver</span>
+        </div>
+        <div class="action danger" onclick="del()">
+          <div class="a-ic">🗑</div> <span id="delLabel">Supprimer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet création -->
+  <div class="sheet" id="createSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:18px;color:var(--text-1);margin-bottom:14px">Nouvelle prescription</div>
+      <div class="as-field">
+        <label>Nom de la prescription</label>
+        <input type="text" id="createName" placeholder="Ex : Recovery Routine">
+      </div>
+      <div class="create-hint">Vous pourrez ajouter des produits depuis le catalogue.</div>
+      <button class="create-cta" onclick="createPresc()">Créer la prescription</button>
+    </div>
+  </div>
+
+  <!-- Tabbar -->
+  <div class="tabbar">
+    <div class="tab" onclick="goScreen('home')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <div class="t-label">Accueil</div>
+    </div>
+    <div class="tab active">
+      <svg viewBox="0 0 24 24" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      <div class="t-label">Prescriptions</div>
+    </div>
+    <div class="fab-wrap">
+      <div class="fab-center" onclick="goScreen('catalogue')">
+        <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      </div>
+    </div>
+    <div class="tab" onclick="goScreen('stats')">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M10 20V6M16 20V10M22 20H2"/></svg>
+      <div class="t-label">Stats</div>
+    </div>
+    <div class="tab" onclick="goScreen('clients')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.5c2.8 0 4.7 2.2 5 5.5"/></svg>
+      <div class="t-label">Clients</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="listview.js"></script>
+<script src="qr.js"></script>
+<script src="store.js"></script>
+<script src="share.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  const S = window.SMB;
+  let prescriptions = [];
+  function loadData(){
+    prescriptions = S.all().map(function(x){
+      return {
+        raw:x, id:x.id, name:x.name, date:x.date, status:x.status, note:x.note,
+        products:x.items.map(function(it){ const pr = S.product(it.id); return { id:it.id, img:pr.img, nm:pr.name + (it.fl && S.FLAVORS[it.fl] ? " · " + S.FLAVORS[it.fl].nm : ""), qt:it.qt }; }),
+        clics:x.clics, paniers:x.paniers, ventes:x.ventes,
+        ca:S.fmt(x.ca).replace(",00", ""), url:S.url(x)
+      };
+    });
+  }
+  const filters = [
+    { key:"all", label:"Toutes" },
+    { key:"active", label:"Actives" },
+    { key:"off", label:"Désactivées" }
+  ];
+  const badgeMap = {
+    active: { cls:"active", label:"ACTIVE" },
+    off: { cls:"off", label:"DÉSACTIVÉE" }
+  };
+  let activeFilter = "all";
+  let openIdx = null;
+
+  function renderChips(){
+    document.getElementById("chipsWrap").innerHTML = filters.map(function(f){
+      return '<div class="chip' + (f.key === activeFilter ? ' active' : '') + '" onclick="setFilter(\'' + f.key + '\')">' + f.label + '</div>';
+    }).join("");
+  }
+  function setFilter(k){ activeFilter = k; renderChips(); renderList(); }
+
+  function renderList(){
+    const list = prescriptions
+      .map(function(p, i){ return { p:p, i:i }; })
+      .filter(function(x){ return activeFilter === "all" || x.p.status === activeFilter; });
+    const el = document.getElementById("list");
+    const empty = document.getElementById("empty");
+    if(list.length === 0){ el.innerHTML = ""; empty.style.display = "block"; return; }
+    empty.style.display = "none";
+    el.innerHTML = list.map(function(x){
+      const p = x.p;
+      const b = badgeMap[p.status];
+      const maxT = 3;
+      let thumbs = p.products.slice(0, maxT).map(function(pr){
+        return '<div class="thumb" style="background-image:url(\'' + pr.img + '\')"></div>';
+      }).join("");
+      if(p.products.length > maxT){
+        thumbs += '<div class="thumb more">+' + (p.products.length - maxT) + '</div>';
+      }
+      return '<div class="presc-card" onclick="openSheet(' + x.i + ')">'
+        + '<div class="pc-top"><div><div class="pc-name">' + p.name + '</div>'
+        + '<div class="pc-date">' + p.date + ' · ' + p.products.length + ' produit' + (p.products.length > 1 ? 's' : '') + '</div></div>'
+        + '<div class="badge ' + b.cls + '">' + b.label + '</div></div>'
+        + '<div class="pc-mid"><div class="thumbs">' + thumbs + '</div>'
+        + '<button class="pc-share" onclick="event.stopPropagation(); sharePresc(' + x.i + ')">↗ Partager</button></div>'
+        + '<div class="pc-stats">'
+        + '<div class="pc-stat"><div class="v">' + p.clics + '</div><div class="l">Clics</div></div>'
+        + '<div class="pc-stat"><div class="v">' + p.ventes + '</div><div class="l">Ventes</div></div>'
+        + '<div class="pc-stat"><div class="v">' + p.ca + '</div><div class="l">CA généré</div></div>'
+        + '</div></div>';
+    }).join("");
+  }
+
+  /* ---------- Sheet ---------- */
+  function openSheet(i){
+    openIdx = i;
+    const p = prescriptions[i];
+    const b = badgeMap[p.status];
+    document.getElementById("shName").textContent = p.name;
+    document.getElementById("shDate").textContent = p.date;
+    const badge = document.getElementById("shBadge");
+    badge.className = "badge " + b.cls;
+    badge.textContent = b.label;
+    document.getElementById("shStats").innerHTML =
+      '<div class="sh-stat"><div class="v">' + p.clics + '</div><div class="l">Clics</div></div>'
+      + '<div class="sh-stat"><div class="v">' + p.paniers + '</div><div class="l">Ajouts panier</div></div>'
+      + '<div class="sh-stat"><div class="v">' + p.ventes + '</div><div class="l">Ventes</div></div>'
+      + '<div class="sh-stat hl"><div class="v">' + p.ca + '</div><div class="l">CA généré</div></div>';
+    document.getElementById("shProducts").innerHTML = p.products.slice(0, 3).map(prodRow).join("")
+      + window.SMBList.more(p.products.length - 3, "autre" + (p.products.length - 3 > 1 ? "s" : "") + " · Tout voir", "openAllProducts()");
+    document.getElementById("prodSeeAll").style.display = p.products.length ? "inline" : "none";
+    document.getElementById("shUrl").textContent = p.url;
+    const nb = document.getElementById("shNote");
+    nb.style.display = p.note ? "block" : "none";
+    nb.textContent = p.note ? "💬 « " + p.note + " »" : "";
+    delArmed = false;
+    document.getElementById("delLabel").textContent = "Supprimer";
+    document.getElementById("toggleLabel").textContent = p.status === "active" ? "Désactiver" : "Réactiver";
+    document.getElementById("overlay").classList.add("open");
+    document.getElementById("sheet").classList.add("open");
+  }
+  function closeSheet(){
+    document.getElementById("overlay").classList.remove("open");
+    document.getElementById("sheet").classList.remove("open");
+    document.getElementById("createSheet").classList.remove("open");
+  }
+  function openCreateSheet(){
+    document.getElementById("createName").value = "";
+    document.getElementById("overlay").classList.add("open");
+    document.getElementById("createSheet").classList.add("open");
+  }
+  function createPresc(){
+    const nm = document.getElementById("createName").value.trim();
+    if(!nm){ toast("Donnez un nom à votre prescription"); return; }
+    prescriptions.unshift({
+      name: nm, date:"Créée le 16 juillet 2026", status:"active",
+      products:[], clics:0, paniers:0, ventes:0, ca:"$0",
+      url:"nutrimuscle.com/r/marie/" + nm.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+    });
+    closeSheet();
+    renderList();
+    toast("« " + nm + " » créée ✓ — ajoutez des produits depuis le Catalogue");
+  }
+  function prodRow(pr){
+    return '<div class="sh-prod" style="cursor:pointer" onclick="S.go(\'16_produit.html?id=' + pr.id + '\')"><div class="im" style="background-image:url(\'' + pr.img + '\')"></div>'
+      + '<div class="nm">' + pr.nm + '</div><div class="qt">× ' + pr.qt + '</div></div>';
+  }
+  function openAllProducts(){
+    const p = prescriptions[openIdx];
+    const n = p.products.reduce(function(a, b){ return a + b.qt; }, 0);
+    window.SMBList.open({ title:p.name, subtitle:n + " produit" + (n > 1 ? "s" : "") + " · " + p.products.length + " référence" + (p.products.length > 1 ? "s" : ""),
+      html:p.products.map(prodRow).join("") });
+  }
+  function sharePresc(i, mode){
+    const p = prescriptions[i];
+    if(!p){ return; }
+    if(p.status !== "active"){ toast("Réactivez la prescription pour la partager"); return; }
+    if(p.products.length === 0){ toast("Ajoutez au moins un produit avant de partager"); return; }
+    window.SMBShare.prescription(p.raw, { mode: mode || "send" });
+  }
+  function copyLink(){
+    const u = "https://" + prescriptions[openIdx].url;
+    const ok = function(){ toast("Lien copié ✓"); };
+    if(navigator.clipboard){ navigator.clipboard.writeText(u).then(ok, ok); } else { ok(); }
+  }
+  function editPresc(){ S.go("15_builder.html?id=" + prescriptions[openIdx].id); }
+  function duplicate(){
+    const r = prescriptions[openIdx].raw;
+    const c = S.create(r.name + " (copie)", r.items, r.note);
+    closeSheet(); loadData(); renderList();
+    toast("« " + c.name + " » créée ✓");
+  }
+  let delArmed = false;
+  function del(){
+    if(!delArmed){
+      delArmed = true;
+      document.getElementById("delLabel").textContent = "Confirmer la suppression ?";
+      return;
+    }
+    const nm = prescriptions[openIdx].name;
+    S.remove(prescriptions[openIdx].id);
+    closeSheet(); loadData(); renderList();
+    toast("« " + nm + " » supprimée");
+  }
+  function toggleActive(){
+    if(openIdx === null){ return; }
+    const p = prescriptions[openIdx];
+    p.status = p.status === "active" ? "off" : "active";
+    p.raw.status = p.status; S.upsert(p.raw);
+    toast(p.status === "active" ? "Prescription réactivée ✓" : "Prescription désactivée");
+    openSheet(openIdx);
+    renderList();
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  loadData();
+  renderChips();
+  renderList();
+</script>
+
+</body>
+</html>

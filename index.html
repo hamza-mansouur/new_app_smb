@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>NM Squad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+<style>html,body{margin:0;height:100%;background:#0F0F15}</style>
+<script>
+  /* Options : index.html?lang=en et/ou ?theme=light, mémorisées sur le téléphone */
+  (function(){
+    var p = new URLSearchParams(location.search);
+    try{
+      var l = p.get("lang"), t = p.get("theme");
+      if(l === "fr" || l === "en"){ localStorage.setItem("proto_lang", l); }
+      if(t === "dark" || t === "light"){ localStorage.setItem("nm_theme", t); }
+      if((localStorage.getItem("nm_theme") || "dark") === "light"){ document.documentElement.classList.remove("dark"); }
+    }catch(e){}
+    location.replace("auth.html?view=splash");
+  })();
+</script>
+</head>
+<body></body>
+</html>

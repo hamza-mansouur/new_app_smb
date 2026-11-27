@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mes clients — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+    --success-soft:#E9F9EF;
+    --warn:#C77F00;
+    --warn-soft:#FFF4E0;
+    --info-soft:#EAF1FE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ===== Header ===== */
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 0;
+  }
+  .h-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:2px;
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:24px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .add-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--accent); color:#fff; border:none;
+    border-radius:13px; padding:10px 15px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px;
+    box-shadow:0 8px 20px var(--accent-glow);
+  }
+  .h-sub{
+    font-weight:500; font-size:12px; color:var(--text-3);
+    margin:0 0 12px;
+  }
+  .search-row{ display:flex; gap:9px; margin-bottom:12px; }
+  .search-wrap{
+    flex:1; display:flex; align-items:center; gap:9px;
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:14px; padding:0 14px;
+    transition:border .15s ease;
+  }
+  .search-wrap:focus-within{ border-color:var(--accent); }
+  .search-wrap svg{ width:17px; height:17px; stroke:var(--text-3); flex-shrink:0; }
+  .search-wrap input{
+    flex:1; border:none; background:transparent; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); padding:12px 0; min-width:0;
+  }
+  .search-wrap input::placeholder{ color:var(--text-3); font-weight:400; }
+  .filter-btn{
+    width:47px; border-radius:14px; flex-shrink:0;
+    background:var(--surface); border:1.5px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .filter-btn svg{ width:18px; height:18px; stroke:var(--text-1); }
+  .filter-btn .fdot{
+    position:absolute; top:-5px; right:-5px;
+    min-width:18px; height:18px; border-radius:9px;
+    background:var(--accent); color:#fff;
+    font-size:11px; font-weight:700;
+    display:none; align-items:center; justify-content:center;
+    padding:0 5px; border:2px solid var(--bg);
+  }
+  .filter-btn .fdot.on{ display:flex; }
+
+  /* ===== Liste ===== */
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 148px) 20px 110px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+  .client{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:13px 15px; margin-bottom:10px; cursor:pointer;
+  }
+  .client-top{ display:flex; align-items:center; gap:12px; }
+  .avatar{
+    width:46px; height:46px; border-radius:16px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:15px; color:#fff;
+  }
+  .c-info{ flex:1; min-width:0; }
+  .c-name{
+    font-weight:700; font-size:14px; color:var(--text-1);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .c-meta{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:2px; }
+  .c-right{ text-align:right; flex-shrink:0; }
+  .c-ca{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+    color:var(--text-1);
+  }
+  .badge{
+    font-weight:700; font-size:10.5px; letter-spacing:.04em;
+    border-radius:6px; padding:2.5px 7px; display:inline-block; margin-top:3px;
+  }
+  .badge.recur{ background:var(--success-soft); color:var(--success); }
+  .badge.conv{ background:var(--info-soft); color:#2F6FED; }
+  .badge.prospect{ background:var(--warn-soft); color:var(--warn); }
+  .c-tags{
+    display:flex; gap:6px; flex-wrap:wrap;
+    margin:9px 0 0 58px;
+  }
+  .c-tag{
+    font-weight:600; font-size:11px; color:var(--text-2);
+    background:var(--field); border-radius:999px; padding:3.5px 9px;
+  }
+  .empty{ text-align:center; padding:50px 20px; color:var(--text-3); }
+  .empty .e-ic{ font-size:38px; margin-bottom:12px; }
+  .empty .e-t{
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:15px;
+    color:var(--text-2); margin-bottom:5px;
+  }
+  .empty .e-d{ font-weight:400; font-size:12.5px; }
+
+  /* ===== Sheets ===== */
+  .sheet-overlay{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(10,10,14,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface);
+    border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    max-height:88%;
+    display:flex; flex-direction:column;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{
+    width:40px; height:4.5px; border-radius:3px;
+    background:var(--border); margin:10px auto 4px; flex-shrink:0;
+  }
+  .sheet-scroll{
+    overflow-y:auto; padding:8px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .sheet-scroll::-webkit-scrollbar{ display:none; }
+  .sheet-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:17px;
+    color:var(--text-1); margin-bottom:16px;
+  }
+
+  /* Fiche client */
+  .sh-head{ display:flex; align-items:center; gap:13px; margin-bottom:16px; }
+  .sh-avatar{
+    width:56px; height:56px; border-radius:19px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:19px; color:#fff; flex-shrink:0;
+  }
+  .sh-name{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:19px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .sh-since{ font-weight:500; font-size:11.5px; color:var(--text-3); margin-top:2px; }
+  .status-row{ display:flex; gap:7px; margin-bottom:16px; }
+  .status-opt{
+    flex:1; text-align:center;
+    font-weight:600; font-size:11.5px; color:var(--text-2);
+    background:var(--field); border:1.5px solid transparent;
+    padding:9px 0; border-radius:11px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .status-opt.active{
+    background:var(--accent-soft); border-color:var(--accent);
+    color:var(--accent); font-weight:700;
+  }
+  .sh-stats{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-bottom:14px;
+  }
+  .sh-stat{ background:var(--field); border-radius:14px; padding:11px 12px; }
+  .sh-stat .v{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+    color:var(--text-1);
+  }
+  .sh-stat .l{ font-weight:500; font-size:11px; color:var(--text-2); margin-top:1px; }
+  .relance{
+    display:flex; align-items:center; gap:11px;
+    background:var(--accent-soft);
+    border-radius:15px; padding:12px 14px; margin-bottom:16px;
+  }
+  .relance .ic{ font-size:19px; }
+  .relance .tx{ flex:1; font-weight:500; font-size:12px; color:var(--text-1); line-height:1.45; }
+  .relance .tx b{ color:var(--accent); }
+  .relance button{
+    background:var(--accent); color:#fff; border:none;
+    font-weight:700; font-size:11.5px;
+    padding:8px 13px; border-radius:10px; cursor:pointer; flex-shrink:0;
+  }
+  .sh-sec{
+    display:flex; align-items:center; justify-content:space-between;
+    font-weight:700; font-size:12px; color:var(--text-3);
+    letter-spacing:.06em; margin:2px 0 9px;
+  }
+  .see-all{
+    font-weight:600; font-size:12px; color:var(--accent); cursor:pointer;
+    letter-spacing:0;
+  }
+  .tags{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; }
+  .tag{
+    font-weight:600; font-size:11.5px; color:var(--text-2);
+    background:var(--field);
+    padding:6px 12px; border-radius:999px;
+  }
+  .tag.add{ color:var(--accent); background:var(--accent-soft); cursor:pointer; }
+  .note-box{
+    width:100%; border:1.5px solid var(--border); background:var(--field);
+    border-radius:14px; padding:12px 13px; outline:none; resize:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); line-height:1.5; margin-bottom:16px;
+    min-height:64px;
+  }
+  .note-box:focus{ border-color:var(--accent); background:#fff; }
+  .px-seg{ display:flex; background:var(--field); border-radius:12px; padding:3px; margin-bottom:6px; }
+  .px-seg button{ flex:1; border:none; background:transparent; cursor:pointer; padding:8px 0; border-radius:10px;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:12.5px; color:var(--text-2); }
+  .px-seg button.on{ background:var(--surface); color:var(--text-1); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .px-seg .n{ display:inline-block; min-width:18px; margin-left:4px; padding:0 5px; border-radius:99px;
+    background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:700; line-height:17px; }
+  .px-list{ margin-bottom:16px; }
+  .px{ display:flex; align-items:center; gap:11px; padding:10px 0; }
+  .px + .px{ border-top:1px solid var(--field); }
+  .px .ic{ width:40px; height:40px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--accent-soft); }
+  .px .ic.ok{ background:var(--success-soft, #E9F9EF); }
+  .px .info{ flex:1; min-width:0; }
+  .px .nm{ font-weight:600; font-size:12.5px; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .px .dt{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .px .rt{ text-align:right; flex-shrink:0; }
+  .px .amt{ font-family:'Outfit',sans-serif; font-weight:700; font-size:13px; color:var(--text-1); }
+  .px-st{ display:inline-block; font-weight:700; font-size:9.5px; letter-spacing:.04em; border-radius:6px; padding:3px 7px; margin-top:3px; }
+  .px-st.bought{ background:#E9F9EF; color:#1DB954; }
+  .px-st.opened{ background:var(--accent-soft); color:var(--accent); }
+  .px-st.sent{ background:var(--field); color:var(--text-3); }
+  .px-relaunch{ border:none; background:var(--accent); color:#fff; border-radius:8px; padding:5px 9px; margin-top:4px;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:10.5px; cursor:pointer; }
+  .px-more{ text-align:center; font-weight:600; font-size:12px; color:var(--accent); padding:10px 0 2px; cursor:pointer; border-top:1px solid var(--field); }
+  .px-chips{ display:flex; gap:7px; overflow-x:auto; padding:2px 20px 12px; scrollbar-width:none; flex-shrink:0; }
+  .px-chips::-webkit-scrollbar{ display:none; }
+  .px-chip{ flex-shrink:0; font-weight:600; font-size:12px; color:var(--text-2); background:var(--surface);
+    border:1px solid var(--border); border-radius:999px; padding:7px 13px; cursor:pointer; }
+  .px-chip.on{ background:var(--text-1); border-color:var(--text-1); color:#fff; }
+  html.dark .px-chip.on{ background:#fff; color:#0E0E12; }
+  .px-empty{ font-size:12.5px; color:var(--text-3); padding:8px 0 2px; }
+  html.dark .px-st.bought{ background:rgba(29,185,84,.16); }
+  .order{ display:flex; align-items:center; gap:11px; padding:9px 0; }
+  .order + .order{ border-top:1px solid var(--field); }
+  .order .im{
+    width:40px; height:40px; border-radius:12px; flex-shrink:0;
+    background-size:cover; background-position:center;
+  }
+  .order .nm{ font-weight:600; font-size:12.5px; color:var(--text-1);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .order .dt{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .order .amt{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:13px;
+    color:var(--text-1); flex-shrink:0;
+  }
+  .sh-cta{
+    width:100%; margin-top:16px;
+    background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+    padding:15px 0; border-radius:15px; cursor:pointer;
+    box-shadow:0 12px 26px var(--accent-glow);
+  }
+
+
+  /* Actions fiche client */
+  .actions{ border-top:1px solid var(--border); margin-top:18px; padding-top:6px; }
+  .action{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 2px; cursor:pointer;
+    font-weight:600; font-size:14px; color:var(--text-1);
+  }
+  .action + .action{ border-top:1px solid var(--field); }
+  .action .a-ic{
+    width:34px; height:34px; border-radius:11px;
+    background:var(--field);
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  .action.danger{ color:#E5484D; }
+  .action.danger .a-ic{ background:#FDEBEC; }
+  .action.danger.armed{
+    background:#FDEBEC; border-radius:12px; padding-left:10px; padding-right:10px;
+    font-weight:700;
+  }
+  .share-item{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 2px; cursor:pointer;
+    font-weight:600; font-size:14px; color:var(--text-1);
+  }
+  .share-item + .share-item{ border-top:1px solid var(--field); }
+  .share-item .s-ic{
+    width:38px; height:38px; border-radius:12px; flex-shrink:0;
+    background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .share-item .s-sub{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+
+  /* Formulaires (ajout client) */
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block; font-weight:600; font-size:12.5px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .input-wrap{
+    display:flex; align-items:center;
+    background:var(--field); border-radius:13px;
+    border:1.5px solid transparent;
+    transition:border .15s ease;
+  }
+  .input-wrap:focus-within{ border-color:var(--accent); background:#fff; }
+  .input-wrap input{
+    flex:1; border:none; background:transparent; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); padding:13px 14px; min-width:0;
+  }
+  .input-wrap input::placeholder{ color:var(--text-3); font-weight:400; }
+  .row-2{ display:flex; gap:10px; }
+  .row-2 .field{ flex:1; }
+
+  /* Popup filtres */
+  .f-sec{
+    font-weight:700; font-size:12px; color:var(--text-3);
+    letter-spacing:.06em; margin:4px 0 10px;
+  }
+  .f-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .f-chip{
+    font-weight:600; font-size:13px; color:var(--text-2);
+    background:var(--field); border:1.5px solid transparent;
+    padding:8px 15px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .f-chip.active{
+    background:var(--accent-soft); border-color:var(--accent); color:var(--accent);
+    font-weight:700;
+  }
+  .f-btns{ display:flex; gap:10px; margin-top:4px; }
+  .f-reset{
+    flex:1; background:var(--field); color:var(--text-1); border:none;
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:14px;
+    padding:14px 0; border-radius:14px; cursor:pointer;
+  }
+  .f-apply{
+    flex:2; background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+    padding:14px 0; border-radius:14px; cursor:pointer;
+    box-shadow:0 12px 26px var(--accent-glow);
+  }
+
+  /* ===== Vue historique complet ===== */
+  .page-view{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:48;
+    background:var(--bg);
+    transform:translateX(103%);
+    transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    display:flex; flex-direction:column;
+  }
+  .page-view.open{ transform:translateX(0); }
+  .pv-header{
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 12px;
+    background:var(--bg);
+    display:flex; align-items:center; gap:12px;
+  }
+  .pv-back{
+    width:42px; height:42px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .pv-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:19px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .pv-count{ font-weight:500; font-size:11.5px; color:var(--text-3); margin-top:2px; }
+  .pv-scroll{ flex:1; overflow-y:auto; padding:4px 20px 30px; }
+  .pv-scroll::-webkit-scrollbar{ display:none; }
+  .pv-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:6px 16px;
+  }
+
+  /* ===== Tabbar ===== */
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; z-index:20;
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex; align-items:flex-end;
+    padding:8px 6px max(10px, env(safe-area-inset-bottom));
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    cursor:pointer; padding:4px 0;
+  }
+  .tab svg{ width:21px; height:21px; stroke:var(--text-3); fill:none; }
+  .tab .t-label{ font-weight:600; font-size:10.5px; color:var(--text-3); }
+  .tab.active svg{ stroke:var(--accent); }
+  .tab.active .t-label{ color:var(--accent); font-weight:700; }
+  .fab-wrap{
+    flex:1.1; display:flex; justify-content:center;
+  }
+  .fab-center{
+    width:60px; height:60px; border-radius:50%;
+    background:var(--accent);
+    border:5px solid var(--bg);
+    margin-top:-38px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    box-shadow:0 12px 28px var(--accent-glow);
+    transition:transform .15s ease;
+  }
+  .fab-center:active{ transform:scale(.93); }
+  .fab-center svg{ width:25px; height:25px; stroke:#fff; fill:none; }
+
+
+  .toast{
+    position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:60; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="h-row">
+      <div class="h-title">Mes clients</div>
+      <button class="add-btn" onclick="openAddSheet()">＋ Ajouter</button>
+    </div>
+    <div class="h-sub" id="hSub"></div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" placeholder="Rechercher un client..." oninput="renderList()">
+      </div>
+      <button class="filter-btn" onclick="openFilterSheet()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <div class="fdot" id="fDot"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Liste -->
+  <div class="scroll">
+    <div id="list"></div>
+    <div class="empty" id="empty" style="display:none">
+      <div class="e-ic">👥</div>
+      <div class="e-t">Aucun client trouvé</div>
+      <div class="e-d">Essayez un autre nom ou d'autres filtres.</div>
+    </div>
+  </div>
+
+  <!-- Overlay commun -->
+  <div class="sheet-overlay" id="overlay" onclick="closeAllSheets()"></div>
+
+  <!-- Fiche client -->
+  <div class="sheet" id="clientSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sh-head">
+        <div class="sh-avatar" id="shAvatar"></div>
+        <div>
+          <div class="sh-name" id="shName"></div>
+          <div class="sh-since" id="shSince"></div>
+        </div>
+      </div>
+      <div class="status-row" id="statusRow"></div>
+      <div class="sh-stats" id="shStats"></div>
+      <div class="relance" id="relance">
+        <div class="ic">🔔</div>
+        <div class="tx" id="relanceTx"></div>
+        <button onclick="toast('Relance envoyée ✓')">Relancer</button>
+      </div>
+      <div class="sh-sec">TAGS</div>
+      <div class="tags" id="shTags"></div>
+      <div class="sh-sec">NOTES PRIVÉES</div>
+      <textarea class="note-box" id="shNote" placeholder="Ajoutez une note visible uniquement par vous..."></textarea>
+      <div class="sh-sec">PRESCRIPTIONS <span class="see-all" id="pxSeeAll" onclick="openPxView()">See all ›</span></div>
+      <div class="px-seg" id="pxSeg"></div>
+      <div class="px-list" id="pxList"></div>
+      <div class="sh-sec">PURCHASE HISTORY <span class="see-all" id="histSeeAll" onclick="openHistory()">See all ›</span></div>
+      <div id="shOrders"></div>
+      <div class="actions">
+        <div class="action" onclick="toast('Nouvelle prescription ciblée — à venir')">
+          <div class="a-ic">📋</div> <span id="createPrescLabel"></span>
+        </div>
+        <div class="action" onclick="openShareSheet()">
+          <div class="a-ic">📤</div> Partager une prescription
+        </div>
+        <div class="action" onclick="openEditSheet()">
+          <div class="a-ic">✏️</div> Modifier les infos
+        </div>
+        <div class="action danger" id="deleteAction" onclick="deleteClient()">
+          <div class="a-ic">🗑</div> <span id="deleteLabel">Supprimer le client</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ajout client -->
+  <div class="sheet" id="addSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title">Ajouter un client</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Prénom</label>
+          <div class="input-wrap"><input type="text" id="addFirst" placeholder="Sophie"></div>
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <div class="input-wrap"><input type="text" id="addLast" placeholder="Lambert"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap"><input type="email" id="addEmail" placeholder="sophie@email.com"></div>
+      </div>
+      <div class="field">
+        <label>Téléphone <span style="color:var(--text-3);font-weight:400">(optionnel)</span></label>
+        <div class="input-wrap"><input type="tel" id="addPhone" placeholder="+33 6 12 34 56 78"></div>
+      </div>
+      <div style="height:6px"></div>
+      <button class="sh-cta" style="margin-top:4px" onclick="addClient()">Ajouter le client</button>
+    </div>
+  </div>
+
+  <!-- Modifier client -->
+  <div class="sheet" id="editSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title">Modifier les infos</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Prénom</label>
+          <div class="input-wrap"><input type="text" id="editFirst"></div>
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <div class="input-wrap"><input type="text" id="editLast"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap"><input type="email" id="editEmail"></div>
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <div class="input-wrap"><input type="tel" id="editPhone"></div>
+      </div>
+      <div style="height:6px"></div>
+      <button class="sh-cta" style="margin-top:4px" onclick="saveEdit()">Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- Partager une prescription -->
+  <div class="sheet" id="shareSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title" id="shareTitle">Partager une prescription</div>
+      <div id="shareList"></div>
+    </div>
+  </div>
+
+  <!-- Popup filtres -->
+  <div class="sheet" id="filterSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title">Filtres</div>
+      <div class="f-sec">STATUT</div>
+      <div class="f-chips" id="fStatus"></div>
+      <div class="f-sec">TAGS</div>
+      <div class="f-chips" id="fTags"></div>
+      <div class="f-btns">
+        <button class="f-reset" onclick="resetFilters()">Réinitialiser</button>
+        <button class="f-apply" onclick="applyFilters()">Appliquer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vue historique complet -->
+  <div class="page-view" id="pxView">
+    <div class="pv-header">
+      <button class="pv-back" onclick="closePxView()">←</button>
+      <div>
+        <div class="pv-title" id="pxvTitle"></div>
+        <div class="pv-count" id="pxvCount"></div>
+      </div>
+    </div>
+    <div class="px-chips" id="pxvChips"></div>
+    <div class="pv-scroll">
+      <div class="pv-card" id="pxvList"></div>
+    </div>
+  </div>
+
+  <div class="page-view" id="histView">
+    <div class="pv-header">
+      <button class="pv-back" onclick="closeHistory()">←</button>
+      <div>
+        <div class="pv-title" id="histTitle"></div>
+        <div class="pv-count" id="histCount"></div>
+      </div>
+    </div>
+    <div class="pv-scroll">
+      <div class="pv-card" id="histList"></div>
+    </div>
+  </div>
+
+  <!-- Tabbar -->
+  <div class="tabbar">
+    <div class="tab" onclick="goScreen('home')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <div class="t-label">Accueil</div>
+    </div>
+    <div class="tab" onclick="goScreen('prescriptions')">
+      <svg viewBox="0 0 24 24" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      <div class="t-label">Prescriptions</div>
+    </div>
+    <div class="fab-wrap">
+      <div class="fab-center" onclick="goScreen('catalogue')">
+        <svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      </div>
+    </div>
+    <div class="tab" onclick="goScreen('stats')">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M10 20V6M16 20V10M22 20H2"/></svg>
+      <div class="t-label">Stats</div>
+    </div>
+    <div class="tab active">
+      <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.5c2.8 0 4.7 2.2 5 5.5"/></svg>
+      <div class="t-label">Clients</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="qr.js"></script>
+<script src="store.js"></script>
+<script src="share.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  const IMG = {
+    salade: "img/whey-isolate.jpg",
+    bowl: "img/overnight-oats.jpg",
+    petitdej: "img/collagene-peptan.jpg",
+    soupe: "img/protimuscle.jpg"
+  };
+  const AV_COLORS = ["#0093E5","#E8618C","#2F9E77","#E0863A","#3E7BD6","#8E5CD9"];
+
+  const clients = [
+    { nm:"Sophie Lambert", ini:"SL", status:"recur", ca:"$389", last:"Achat il y a 3 j", since:"Cliente depuis mars 2026",
+      email:"sophie.lambert@email.com", phone:"+33 6 12 45 78 90",
+      orders:7, freq:30, lastDays:28, ltv:"$389", avg:"$55",
+      tags:["Fidèle","Prépa marathon"],
+      shared:[
+        { p:"recup-training", dt:"Jul 10, 2026", ch:"WhatsApp", st:"bought" },
+        { p:"prise-de-muscle", dt:"Jul 2, 2026", ch:"SMS", st:"bought" },
+        { p:"recup-training", dt:"Jun 9, 2026", ch:"WhatsApp", st:"bought" },
+        { p:"prepa-hyrox", dt:"Jun 5, 2026", ch:"Email", st:"opened" },
+        { p:"decouverte", dt:"May 18, 2026", ch:"Copied link", st:"opened" },
+        { p:"prise-de-muscle", dt:"Apr 30, 2026", ch:"SMS", st:"sent" }
+      ],
+      bought:[
+        { p:"recup-training", dt:"Jul 13, 2026" },
+        { p:"prise-de-muscle", dt:"Jul 4, 2026" },
+        { p:"recup-training", dt:"Jun 12, 2026" }
+      ],
+      history:[
+        { img:"img/collagene-peptan.jpg", nm:"Collagène Peptides Peptan®", dt:"Jul 13, 2026", amt:"$24.95" },
+        { img:"img/protimuscle.jpg", nm:"Whey Native Protimuscle® × 2", dt:"Jun 12, 2026", amt:"$79.90" },
+        { img:"img/overnight-oats.jpg", nm:"Overnight Oats", dt:"May 15, 2026", amt:"$19.95" },
+        { img:"img/crispy-bar.jpg", nm:"Protein Crispy Bar (pack of 4)", dt:"May 2, 2026", amt:"$11.95" },
+        { img:"img/multivit-max.jpg", nm:"Multivitamines Max", dt:"Apr 18, 2026", amt:"$19.95" },
+        { img:"img/lactium.jpg", nm:"Lactium®", dt:"Apr 5, 2026", amt:"$24.95" },
+        { img:"img/whey-isolate.jpg", nm:"Whey Native Isolate", dt:"Mar 22, 2026", amt:"$65.95" }
+      ]},
+    { nm:"Karim Benali", ini:"KB", status:"recur", ca:"$274", last:"Achat il y a 12 j", since:"Client depuis janvier 2026",
+      email:"karim.benali@email.com", phone:"+33 6 98 32 11 04",
+      orders:5, freq:25, lastDays:12, ltv:"$274", avg:"$54",
+      tags:["Muscu"],
+      shared:[
+        { p:"prise-de-muscle", dt:"Jul 2, 2026", ch:"WhatsApp", st:"bought" },
+        { p:"prepa-hyrox", dt:"Jun 8, 2026", ch:"QR code", st:"bought" }
+      ],
+      bought:[
+        { p:"prise-de-muscle", dt:"Jul 4, 2026" },
+        { p:"prepa-hyrox", dt:"Jun 10, 2026" }
+      ],
+      history:[
+        { img:"img/whey-isolate.jpg", nm:"Whey Native Isolate", dt:"Jul 4, 2026", amt:"$65.95" },
+        { img:"img/beta-alanine.jpg", nm:"Bêta-Alanine Carnosyn®", dt:"Jun 10, 2026", amt:"$19.95" },
+        { img:"img/creme-riz.jpg", nm:"Crème de riz", dt:"May 20, 2026", amt:"$21.95" },
+        { img:"img/protimuscle.jpg", nm:"Whey Native Protimuscle®", dt:"Apr 28, 2026", amt:"$39.95" },
+        { img:"img/collagene-peptan.jpg", nm:"Collagène Peptides Peptan®", dt:"Apr 2, 2026", amt:"$24.95" }
+      ]},
+    { nm:"Julie Martin", ini:"JM", status:"conv", ca:"$196", last:"Achat il y a 8 j", since:"Cliente depuis juin 2026",
+      email:"julie.martin@email.com", phone:"+33 7 45 66 20 18",
+      orders:4, freq:null, lastDays:8, ltv:"$196", avg:"$49",
+      tags:["Yoga"],
+      shared:[
+        { p:"recup-training", dt:"Jun 26, 2026", ch:"SMS", st:"bought" },
+        { p:"decouverte", dt:"Jun 20, 2026", ch:"Copied link", st:"opened" }
+      ],
+      bought:[
+        { p:"recup-training", dt:"Jun 28, 2026" }
+      ],
+      history:[
+        { img:"img/creme-riz.jpg", nm:"Crème de riz", dt:"Jul 8, 2026", amt:"$21.95" },
+        { img:"img/lactium.jpg", nm:"Lactium®", dt:"Jun 28, 2026", amt:"$24.95" }
+      ]},
+    { nm:"Thomas Dubois", ini:"TD", status:"conv", ca:"$49", last:"Achat il y a 21 j", since:"Client depuis juin 2026",
+      email:"thomas.dubois@email.com", phone:"",
+      orders:1, freq:null, lastDays:21, ltv:"$49", avg:"$49",
+      tags:[],
+      shared:[
+        { p:"decouverte", dt:"Jun 22, 2026", ch:"Email", st:"bought" }
+      ],
+      bought:[
+        { p:"decouverte", dt:"Jun 25, 2026" }
+      ],
+      history:[
+        { img:"img/collagene-peptan.jpg", nm:"Collagène Peptides Peptan®", dt:"Jun 25, 2026", amt:"$24.95" }
+      ]},
+    { nm:"Léa Rousseau", ini:"LR", status:"prospect", ca:"—", last:"A cliqué il y a 2 j", since:"Prospect depuis juillet 2026",
+      email:"lea.rousseau@email.com", phone:"",
+      orders:0, freq:null, lastDays:null, ltv:"$0", avg:"—",
+      tags:["À suivre"],
+      shared:[
+        { p:"recup-training", dt:"Jul 14, 2026", ch:"WhatsApp", st:"opened" },
+        { p:"prise-de-muscle", dt:"Jul 9, 2026", ch:"SMS", st:"sent" }
+      ],
+      bought:[],
+      history:[]}
+  ];
+
+  const statusFilters = [
+    { key:"all", label:"Tous" },
+    { key:"recur", label:"Récurrents" },
+    { key:"conv", label:"Convertis" },
+    { key:"prospect", label:"Prospects" }
+  ];
+  const badgeMap = {
+    recur: { cls:"recur", label:"RÉCURRENT" },
+    conv: { cls:"conv", label:"CONVERTI" },
+    prospect: { cls:"prospect", label:"PROSPECT" }
+  };
+  const statusOpts = [ {k:"prospect", l:"Prospect"}, {k:"conv", l:"Converti"}, {k:"recur", l:"Récurrent"} ];
+
+  /* filtres appliqués + brouillon (dans le popup) */
+  let fStatusApplied = "all";
+  let fTagsApplied = [];
+  let fStatusDraft = "all";
+  let fTagsDraft = [];
+  let openIdx = null;
+
+  function allTags(){
+    const s = {};
+    clients.forEach(function(c){ c.tags.forEach(function(t){ s[t] = true; }); });
+    return Object.keys(s);
+  }
+
+  /* ---------- Liste ---------- */
+  function renderList(){
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const rows = [];
+    clients.forEach(function(c, i){
+      const okS = fStatusApplied === "all" || c.status === fStatusApplied;
+      const okT = fTagsApplied.length === 0 || fTagsApplied.some(function(t){ return c.tags.indexOf(t) !== -1; });
+      const okQ = !q || c.nm.toLowerCase().indexOf(q) !== -1;
+      if(okS && okT && okQ){ rows.push({c:c, i:i}); }
+    });
+    document.getElementById("hSub").textContent =
+      clients.length + " clients · " + clients.filter(function(c){ return c.status === "recur"; }).length + " récurrents";
+    const el = document.getElementById("list");
+    const empty = document.getElementById("empty");
+    if(rows.length === 0){ el.innerHTML = ""; empty.style.display = "block"; return; }
+    empty.style.display = "none";
+    el.innerHTML = rows.map(function(x){
+      const c = x.c;
+      const b = badgeMap[c.status];
+      const col = AV_COLORS[x.i % AV_COLORS.length];
+      const tags = c.tags.length
+        ? '<div class="c-tags">' + c.tags.map(function(t){ return '<span class="c-tag">' + t + '</span>'; }).join("") + '</div>'
+        : "";
+      return '<div class="client" onclick="openClientSheet(' + x.i + ')">'
+        + '<div class="client-top">'
+        + '<div class="avatar" style="background:' + col + '">' + c.ini + '</div>'
+        + '<div class="c-info"><div class="c-name">' + c.nm + '</div>'
+        + '<div class="c-meta">' + c.last + '</div></div>'
+        + '<div class="c-right"><div class="c-ca">' + c.ca + '</div>'
+        + '<span class="badge ' + b.cls + '">' + b.label + '</span></div>'
+        + '</div>' + tags + '</div>';
+    }).join("");
+    updateFilterDot();
+  }
+  function updateFilterDot(){
+    const n = (fStatusApplied !== "all" ? 1 : 0) + fTagsApplied.length;
+    const dot = document.getElementById("fDot");
+    if(n > 0){ dot.textContent = n; dot.classList.add("on"); }
+    else{ dot.classList.remove("on"); }
+  }
+
+  /* ---------- Sheets génériques ---------- */
+  function openOverlay(){ document.getElementById("overlay").classList.add("open"); }
+  function closeAllSheets(){
+    document.getElementById("overlay").classList.remove("open");
+    ["clientSheet","addSheet","filterSheet","editSheet","shareSheet"].forEach(function(id){
+      document.getElementById(id).classList.remove("open");
+    });
+  }
+
+  /* ---------- Fiche client ---------- */
+  function openClientSheet(i){
+    openIdx = i;
+    disarmDelete();
+    const c = clients[i];
+    const col = AV_COLORS[i % AV_COLORS.length];
+    document.getElementById("shAvatar").style.background = col;
+    document.getElementById("shAvatar").textContent = c.ini;
+    document.getElementById("shName").textContent = c.nm;
+    document.getElementById("shSince").textContent = c.since;
+    renderStatusRow();
+    document.getElementById("shStats").innerHTML =
+      '<div class="sh-stat"><div class="v">' + c.ltv + '</div><div class="l">Valeur vie client</div></div>'
+      + '<div class="sh-stat"><div class="v">' + c.orders + '</div><div class="l">Commandes</div></div>'
+      + '<div class="sh-stat"><div class="v">' + c.avg + '</div><div class="l">Panier moyen</div></div>';
+    const rel = document.getElementById("relance");
+    if(c.freq && c.lastDays !== null && c.lastDays >= c.freq - 5){
+      rel.style.display = "flex";
+      document.getElementById("relanceTx").innerHTML =
+        "Achète en moyenne tous les <b>" + c.freq + " jours</b> — dernière commande il y a <b>" + c.lastDays + " j</b>. C'est le bon moment !";
+    } else {
+      rel.style.display = "none";
+    }
+    document.getElementById("shTags").innerHTML =
+      c.tags.map(function(t){ return '<div class="tag">' + t + '</div>'; }).join("")
+      + '<div class="tag add" onclick="toast(\'Ajout de tag — à venir\')">＋ Ajouter</div>';
+    pxTab = c.shared.length || !c.bought.length ? "shared" : "bought";
+    renderPx();
+    const shown = c.history.slice(0, 3);
+    document.getElementById("shOrders").innerHTML = shown.length
+      ? shown.map(orderRow).join("") + (c.history.length > 3
+          ? '<div class="px-more" onclick="openHistory()">+ ' + (c.history.length - 3) + ' more · See all</div>' : '')
+      : '<div style="font-size:12.5px;color:var(--text-3);padding:6px 0 2px">No purchases yet.</div>';
+    document.getElementById("histSeeAll").style.display = c.history.length ? "inline" : "none";
+    document.getElementById("createPrescLabel").textContent = "Créer une prescription pour " + c.nm.split(" ")[0];
+    openOverlay();
+    document.getElementById("clientSheet").classList.add("open");
+  }
+  /* ---------- Prescriptions shared / purchased (EN) ---------- */
+  let pxTab = "shared";
+  let pxFilter = "all";
+  const PX_INLINE = 3;
+  const PX_ST = { bought:"PURCHASED", opened:"OPENED", sent:"NOT OPENED" };
+  const PX_CH = { "WhatsApp":"💬", "SMS":"✉️", "Email":"📧", "QR code":"▦", "Copied link":"🔗", "Share sheet":"📤" };
+  function first(c){ return c.nm.split(" ")[0]; }
+  function pxName(id){ const p = window.SMB.get(id); return p ? p.name : "Deleted prescription"; }
+  function pxAmount(id){
+    const p = window.SMB.get(id); if(!p){ return "—"; }
+    const live = p.items.filter(function(it){ const pr = window.SMB.product(it.id); return pr && pr.stock; });
+    return window.SMB.fmt(window.SMB.cartTotal(live) * (1 - window.SMB.RULES.clientDiscount / 100));
+  }
+  function pxCount(id){ const p = window.SMB.get(id); return p ? p.items.reduce(function(a, b){ return a + b.qt; }, 0) : 0; }
+  function sharedRow(s, i){
+    const relaunch = s.st !== "bought" ? '<br><button class="px-relaunch" onclick="event.stopPropagation(); relaunchPx(' + i + ')">Follow up</button>' : '';
+    return '<div class="px">'
+      + '<div class="info"><div class="nm">' + pxName(s.p) + '</div><div class="dt">Shared ' + s.dt + ' · ' + s.ch + '</div></div>'
+      + '<div class="rt"><span class="px-st ' + s.st + '">' + PX_ST[s.st] + '</span>' + relaunch + '</div></div>';
+  }
+  function boughtRow(b){
+    const n = pxCount(b.p);
+    return '<div class="px">'
+      + '<div class="info"><div class="nm">' + pxName(b.p) + '</div><div class="dt">Purchased ' + b.dt + ' · ' + n + ' product' + (n > 1 ? 's' : '') + '</div></div>'
+      + '<div class="rt"><div class="amt">' + pxAmount(b.p) + '</div></div></div>';
+  }
+  function setPxTab(t){ pxTab = t; renderPx(); }
+  function renderPx(){
+    const c = clients[openIdx];
+    document.getElementById("pxSeg").innerHTML =
+        '<button class="' + (pxTab === "shared" ? "on" : "") + '" onclick="setPxTab(\'shared\')">Shared<span class="n">' + c.shared.length + '</span></button>'
+      + '<button class="' + (pxTab === "bought" ? "on" : "") + '" onclick="setPxTab(\'bought\')">Purchased<span class="n">' + c.bought.length + '</span></button>';
+    const list = pxTab === "shared" ? c.shared : c.bought;
+    document.getElementById("pxSeeAll").style.display = list.length ? "inline" : "none";
+    const el = document.getElementById("pxList");
+    if(pxTab === "shared"){
+      el.innerHTML = c.shared.length
+        ? c.shared.slice(0, PX_INLINE).map(sharedRow).join("")
+        : '<div class="px-empty">No prescription shared with ' + first(c) + ' yet.</div>';
+    } else {
+      el.innerHTML = c.bought.length
+        ? c.bought.slice(0, PX_INLINE).map(boughtRow).join("")
+        : '<div class="px-empty">' + first(c) + ' hasn\'t purchased a prescription yet.</div>';
+    }
+    if(list.length > PX_INLINE){
+      el.innerHTML += '<div class="px-more" onclick="openPxView()">+ ' + (list.length - PX_INLINE) + ' more · See all</div>';
+    }
+  }
+
+  /* Popup plein écran : liste complète, date et statut */
+  function openPxView(){ pxFilter = "all"; renderPxView(); document.getElementById("pxView").classList.add("open"); }
+  function closePxView(){ document.getElementById("pxView").classList.remove("open"); }
+  function setPxFilter(k){ pxFilter = k; renderPxView(); }
+  function renderPxView(){
+    const c = clients[openIdx];
+    const shared = pxTab === "shared";
+    document.getElementById("pxvTitle").textContent = shared ? "Shared with " + first(c) : "Purchased by " + first(c);
+    if(shared){
+      const nb = c.shared.filter(function(s){ return s.st === "bought"; }).length;
+      const rate = c.shared.length ? Math.round(nb / c.shared.length * 100) : 0;
+      document.getElementById("pxvCount").textContent = c.shared.length + " shared · " + nb + " purchased · " + rate + "% conversion";
+      const F = [["all","All"],["bought","Purchased"],["opened","Opened"],["sent","Not opened"]];
+      document.getElementById("pxvChips").style.display = "flex";
+      document.getElementById("pxvChips").innerHTML = F.map(function(f){
+        const n = f[0] === "all" ? c.shared.length : c.shared.filter(function(s){ return s.st === f[0]; }).length;
+        return '<div class="px-chip' + (pxFilter === f[0] ? ' on' : '') + '" onclick="setPxFilter(\'' + f[0] + '\')">' + f[1] + ' · ' + n + '</div>';
+      }).join("");
+      const rows = c.shared.map(function(s, i){ return { s:s, i:i }; })
+        .filter(function(x){ return pxFilter === "all" || x.s.st === pxFilter; });
+      document.getElementById("pxvList").innerHTML = rows.length
+        ? rows.map(function(x){ return sharedRow(x.s, x.i); }).join("")
+        : '<div class="px-empty">No prescription in this filter.</div>';
+    } else {
+      document.getElementById("pxvChips").style.display = "none";
+      document.getElementById("pxvCount").textContent = c.bought.length + " purchase" + (c.bought.length > 1 ? "s" : "");
+      document.getElementById("pxvList").innerHTML = c.bought.length
+        ? c.bought.map(boughtRow).join("")
+        : '<div class="px-empty">No purchased prescription yet.</div>';
+    }
+  }
+  function relaunchPx(i){
+    const c = clients[openIdx], s = c.shared[i];
+    const p = window.SMB.get(s.p);
+    if(!p){ toast("This prescription no longer exists"); return; }
+    if(p.status !== "active"){ toast("Reactivate “" + p.name + "” to follow up"); return; }
+    window.SMBShare.prescription(p, { title:"Follow up with " + first(c), subtitle:p.name });
+  }
+
+  function orderRow(o){
+    return '<div class="order"><div class="im" style="background-image:url(\'' + o.img + '\')"></div>'
+      + '<div style="flex:1;min-width:0"><div class="nm">' + o.nm + '</div><div class="dt">' + o.dt + '</div></div>'
+      + '<div class="amt">' + o.amt + '</div></div>';
+  }
+  function renderStatusRow(){
+    const c = clients[openIdx];
+    document.getElementById("statusRow").innerHTML = statusOpts.map(function(s){
+      return '<div class="status-opt' + (c.status === s.k ? ' active' : '') + '" onclick="setStatus(\'' + s.k + '\')">' + s.l + '</div>';
+    }).join("");
+  }
+  function setStatus(k){
+    clients[openIdx].status = k;
+    renderStatusRow(); renderList();
+    toast("Statut mis à jour ✓");
+  }
+
+  /* ---------- Historique complet ---------- */
+  function openHistory(){
+    const c = clients[openIdx];
+    document.getElementById("histTitle").textContent = c.nm.split(" ")[0] + "'s purchases";
+    document.getElementById("histCount").textContent = c.history.length + " order" + (c.history.length > 1 ? "s" : "") + " · " + c.ltv + " total";
+    document.getElementById("histList").innerHTML = c.history.map(orderRow).join("");
+    document.getElementById("histView").classList.add("open");
+  }
+  function closeHistory(){
+    document.getElementById("histView").classList.remove("open");
+  }
+
+  /* ---------- Ajout client ---------- */
+  function openAddSheet(){
+    openOverlay();
+    document.getElementById("addSheet").classList.add("open");
+  }
+  function addClient(){
+    const f = document.getElementById("addFirst").value.trim();
+    const l = document.getElementById("addLast").value.trim();
+    const e = document.getElementById("addEmail").value.trim();
+    if(!f || !l || !e){ toast("Prénom, nom et email sont requis"); return; }
+    clients.unshift({
+      nm: f + " " + l,
+      ini: (f[0] + l[0]).toUpperCase(),
+      status:"prospect", ca:"—", last:"Ajouté à l'instant",
+      since:"Ajouté manuellement en juillet 2026",
+      email: e, phone: document.getElementById("addPhone").value.trim(),
+      orders:0, freq:null, lastDays:null, ltv:"$0", avg:"—",
+      tags:[], history:[], shared:[], bought:[]
+    });
+    document.getElementById("addFirst").value = "";
+    document.getElementById("addLast").value = "";
+    document.getElementById("addEmail").value = "";
+    document.getElementById("addPhone").value = "";
+    closeAllSheets();
+    renderList();
+    toast(f + " ajouté(e) à vos clients ✓");
+  }
+
+  /* ---------- Popup filtres ---------- */
+  function openFilterSheet(){
+    fStatusDraft = fStatusApplied;
+    fTagsDraft = fTagsApplied.slice();
+    renderFilterSheet();
+    openOverlay();
+    document.getElementById("filterSheet").classList.add("open");
+  }
+  function renderFilterSheet(){
+    document.getElementById("fStatus").innerHTML = statusFilters.map(function(s){
+      return '<div class="f-chip' + (fStatusDraft === s.key ? ' active' : '') + '" onclick="setDraftStatus(\'' + s.key + '\')">' + s.label + '</div>';
+    }).join("");
+    document.getElementById("fTags").innerHTML = allTags().map(function(t){
+      const on = fTagsDraft.indexOf(t) !== -1;
+      return '<div class="f-chip' + (on ? ' active' : '') + '" onclick="toggleDraftTag(\'' + t.replace(/'/g, "\\'") + '\')">' + t + '</div>';
+    }).join("") || '<div style="font-size:12.5px;color:var(--text-3)">Aucun tag pour le moment.</div>';
+  }
+  function setDraftStatus(k){ fStatusDraft = k; renderFilterSheet(); }
+  function toggleDraftTag(t){
+    const idx = fTagsDraft.indexOf(t);
+    if(idx === -1){ fTagsDraft.push(t); } else { fTagsDraft.splice(idx, 1); }
+    renderFilterSheet();
+  }
+  function resetFilters(){
+    fStatusDraft = "all"; fTagsDraft = [];
+    renderFilterSheet();
+  }
+  function applyFilters(){
+    fStatusApplied = fStatusDraft;
+    fTagsApplied = fTagsDraft.slice();
+    closeAllSheets();
+    renderList();
+  }
+
+  /* ---------- Modifier / Supprimer / Partager ---------- */
+  function prescList(){
+    return window.SMB.all().filter(function(p){ return p.status === "active"; }).map(function(p){
+      const n = p.items.reduce(function(a, b){ return a + b.qt; }, 0);
+      return { id:p.id, nm:p.name, sub:n + " produit" + (n > 1 ? "s" : "") + " · active" };
+    });
+  }
+
+  function openEditSheet(){
+    const c = clients[openIdx];
+    const parts = c.nm.split(" ");
+    document.getElementById("editFirst").value = parts[0] || "";
+    document.getElementById("editLast").value = parts.slice(1).join(" ") || "";
+    document.getElementById("editEmail").value = c.email || "";
+    document.getElementById("editPhone").value = c.phone || "";
+    document.getElementById("clientSheet").classList.remove("open");
+    document.getElementById("editSheet").classList.add("open");
+  }
+  function saveEdit(){
+    const f = document.getElementById("editFirst").value.trim();
+    const l = document.getElementById("editLast").value.trim();
+    const e = document.getElementById("editEmail").value.trim();
+    if(!f || !l || !e){ toast("Prénom, nom et email sont requis"); return; }
+    const c = clients[openIdx];
+    c.nm = f + " " + l;
+    c.ini = (f[0] + l[0]).toUpperCase();
+    c.email = e;
+    c.phone = document.getElementById("editPhone").value.trim();
+    closeAllSheets();
+    renderList();
+    toast("Infos mises à jour ✓");
+  }
+
+  function openShareSheet(){
+    const c = clients[openIdx];
+    document.getElementById("shareTitle").textContent = "Partager avec " + c.nm.split(" ")[0];
+    document.getElementById("shareList").innerHTML = prescList().map(function(p, i){
+      return '<div class="share-item" onclick="sharePresc(' + i + ')">'
+        + '<div class="s-ic">📋</div>'
+        + '<div style="flex:1;min-width:0"><div>' + p.nm + '</div><div class="s-sub">' + p.sub + '</div></div>'
+        + '<div style="color:var(--accent);font-weight:700">›</div></div>';
+    }).join("");
+    document.getElementById("clientSheet").classList.remove("open");
+    document.getElementById("shareSheet").classList.add("open");
+  }
+  function sharePresc(i){
+    const c = clients[openIdx], item = prescList()[i];
+    const p = window.SMB.get(item.id);
+    closeAllSheets();
+    c.shared.unshift({ p:item.id, dt:"Today", ch:"Share sheet", st:"sent" });
+    window.SMBShare.prescription(p, { title:"Partager avec " + c.nm.split(" ")[0], subtitle:p.name });
+  }
+
+  let deleteArmed = false;
+  function disarmDelete(){
+    deleteArmed = false;
+    const a = document.getElementById("deleteAction");
+    if(a){ a.classList.remove("armed"); }
+    const lb = document.getElementById("deleteLabel");
+    if(lb){ lb.textContent = "Supprimer le client"; }
+  }
+  function deleteClient(){
+    if(!deleteArmed){
+      deleteArmed = true;
+      document.getElementById("deleteAction").classList.add("armed");
+      document.getElementById("deleteLabel").textContent = "Confirmer la suppression ?";
+      return;
+    }
+    const c = clients[openIdx];
+    clients.splice(openIdx, 1);
+    openIdx = null;
+    closeAllSheets();
+    disarmDelete();
+    renderList();
+    toast(c.nm.split(" ")[0] + " supprimé(e) de vos clients");
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  renderList();
+</script>
+
+</body>
+</html>

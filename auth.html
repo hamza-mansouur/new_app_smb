@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>NM Squad — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#E5E5EA;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh; max-height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ========== ROUTER ========== */
+  .view{
+    position:absolute; top:0; right:0; bottom:0; left:0;
+    display:none; overflow:hidden;
+  }
+  .view.visible{ display:block; }
+  .scrollable{
+    position:absolute; top:0; right:0; bottom:0; left:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:max(56px, env(safe-area-inset-top)) 24px 40px;
+  }
+  .scrollable::-webkit-scrollbar{ display:none; }
+
+  /* ========== SPLASH ========== */
+  #splash{ background:#FFFFFF; }
+  .splash-inner{
+    position:absolute; top:0; right:0; bottom:0; left:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .blob-a{
+    position:absolute; top:-90px; right:-90px;
+    width:260px; height:260px; border-radius:50%;
+    background:var(--accent-soft);
+  }
+  .blob-b{
+    position:absolute; bottom:-110px; left:-80px;
+    width:240px; height:240px; border-radius:50%;
+    background:var(--accent-soft);
+  }
+  .splash-content{
+    position:relative; z-index:5;
+    display:flex; flex-direction:column; align-items:center; gap:20px;
+  }
+  .logo-tile{
+    width:104px; height:104px; border-radius:30px;
+    background:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 18px 40px var(--accent-glow);
+  }
+  .logo-tile svg{ width:52px; height:52px; }
+  .wordmark{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:30px;
+    color:var(--text-1); letter-spacing:-.03em; margin-top:6px;
+  }
+  .wordmark .brand{ color:var(--accent); }
+  .splash-tagline{
+    font-weight:600; font-size:15.5px;
+    color:var(--text-1); text-align:center; line-height:1.45; max-width:250px;
+  }
+  .splash-tagline em{ font-style:normal; color:var(--accent); }
+  .loader-wrap{
+    position:absolute; bottom:64px; left:0; right:0;
+    display:flex; justify-content:center; z-index:5;
+  }
+  .loader-track{
+    width:110px; height:5px; border-radius:4px;
+    background:var(--accent-soft); position:relative; overflow:hidden;
+  }
+  .loader-fill{
+    position:absolute; top:0; left:0; height:100%; width:45%;
+    border-radius:4px; background:var(--accent);
+    animation:load 1.3s ease-in-out infinite;
+  }
+  @keyframes load{ 0%{ left:-45%; } 100%{ left:100%; } }
+
+  /* ========== WELCOME (slider vidéo) ========== */
+  #welcome{ background:#000; overflow:hidden; }
+  .wl-track{ display:flex; width:400%; height:100%; transition:transform .5s cubic-bezier(.22,.61,.36,1); touch-action:pan-y; }
+  .wl-slide{ position:relative; width:25%; height:100%; overflow:hidden; }
+  .wl-slide video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .wl-shade{ position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(5,8,12,.55) 0%, rgba(5,8,12,.12) 34%, rgba(5,8,12,.72) 72%, rgba(5,8,12,.96) 100%); }
+  .wl-top{ position:absolute; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:max(52px, calc(env(safe-area-inset-top) + 18px)) 22px 0; }
+  .wl-brand{ display:flex; align-items:center; gap:8px; color:#fff;
+    font-family:'Outfit',sans-serif; font-weight:800; letter-spacing:.06em; font-size:14px; }
+  .wl-nm{ border:2px solid var(--accent); color:#fff; border-radius:7px; padding:2px 6px;
+    font-size:12px; background:rgba(0,147,229,.25); letter-spacing:0; }
+  .wl-skip{ color:rgba(255,255,255,.82); font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    background:none; border:none; cursor:pointer; padding:10px 0 10px 12px; }
+  .wl-content{ position:absolute; left:0; right:0; bottom:0; z-index:20;
+    padding:0 26px max(30px, calc(env(safe-area-inset-bottom) + 14px)); color:#fff; }
+  .wl-title{ font-family:'Outfit',sans-serif; font-size:27px; line-height:1.1; font-weight:800;
+    letter-spacing:-.01em; margin-bottom:12px; min-height:60px; display:flex; align-items:flex-end; }
+  .wl-sub{ font-size:14.5px; line-height:1.5; color:rgba(255,255,255,.82); max-width:30ch; min-height:44px; }
+  .wl-dots{ display:flex; gap:7px; margin:22px 0 20px; }
+  .wl-dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.34); transition:.3s; cursor:pointer; }
+  .wl-dot.on{ width:22px; border-radius:4px; background:var(--accent); }
+  .wl-btn{ width:100%; border:none; cursor:pointer; background:var(--accent); color:#fff;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px; padding:16px; border-radius:14px; }
+  .wl-btn:active{ filter:brightness(1.08); }
+  .wl-signin{ display:block; text-align:center; margin-top:14px; color:rgba(255,255,255,.7);
+    font-size:13px; font-weight:500; cursor:pointer; padding:4px 0; }
+  .wl-signin b{ color:#fff; }
+
+  .cta{
+    width:100%;
+    background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+    padding:17px 0; border-radius:16px; cursor:pointer;
+    box-shadow:0 14px 30px var(--accent-glow);
+  }
+  .cta:active{ transform:scale(.98); }
+
+  /* ========== FORMS (signup / login) ========== */
+  .top-row{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
+  }
+  .back-btn{
+    width:42px; height:42px; border-radius:14px;
+    background:var(--field); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .step-pill{
+    font-weight:600; font-size:12px;
+    color:var(--accent); background:var(--accent-soft);
+    padding:7px 14px; border-radius:999px;
+  }
+  .progress{
+    height:4px; border-radius:3px; background:var(--field);
+    margin-bottom:26px; overflow:hidden;
+  }
+  .progress .fill{
+    height:100%; border-radius:3px; background:var(--accent);
+    transition:width .4s ease;
+  }
+  .f-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:25px;
+    color:var(--text-1); letter-spacing:-.02em; line-height:1.22;
+    margin-bottom:8px;
+  }
+  .f-title em{ font-style:normal; color:var(--accent); }
+  .f-subtitle{
+    font-weight:500; font-size:14px;
+    color:var(--text-2); line-height:1.55; margin-bottom:24px;
+  }
+  .sso-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+    font-weight:600; font-size:15px;
+    padding:14px 0; border-radius:14px; cursor:pointer; margin-bottom:10px;
+  }
+  .sso-apple{ background:#0E0E12; color:#fff; border:none; }
+  .sso-google{ background:#fff; color:var(--text-1); border:1.5px solid var(--border); }
+  .or-row-light{ display:flex; align-items:center; gap:12px; margin:18px 0; }
+  .or-row-light .line{ flex:1; height:1px; background:var(--border); }
+  .or-row-light .or{
+    font-weight:600; font-size:11.5px;
+    color:var(--text-3); letter-spacing:.08em;
+  }
+  .row-2{ display:flex; gap:10px; }
+  .field{ flex:1; margin-bottom:12px; }
+  .field label{
+    display:block; font-weight:600; font-size:12.5px;
+    color:var(--text-1); margin-bottom:6px;
+  }
+  .input-wrap{
+    position:relative; display:flex; align-items:center;
+    background:var(--field); border-radius:13px;
+    border:1.5px solid transparent;
+    transition:border .15s ease;
+  }
+  .input-wrap:focus-within{ border-color:var(--accent); background:#fff; }
+  .input-wrap input{
+    flex:1; border:none; background:transparent; outline:none;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:16px;
+    color:var(--text-1); padding:13px 14px; min-width:0;
+  }
+  .input-wrap input::placeholder{ color:var(--text-3); font-weight:400; }
+  .input-wrap .prefix{ padding-left:14px; color:var(--text-3); font-weight:600; font-size:16px; }
+  .input-wrap .prefix + input{ padding-left:4px; }
+  .eye{
+    background:none; border:none; cursor:pointer; padding:0 14px;
+    color:var(--text-3); font-size:15px;
+  }
+  .provider-card{
+    display:none; align-items:center; gap:12px;
+    background:var(--field); border-radius:14px;
+    padding:12px 14px; margin-bottom:16px;
+  }
+  .provider-card.visible{ display:flex; }
+  .provider-ic{
+    width:36px; height:36px; border-radius:11px; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--border); flex-shrink:0;
+  }
+  .provider-info{ flex:1; min-width:0; }
+  .provider-label{ font-weight:600; font-size:13px; color:var(--text-1); }
+  .provider-email{
+    font-weight:400; font-size:12px; color:var(--text-2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .provider-check{ color:var(--success); font-size:16px; font-weight:700; }
+  .section-label{ font-weight:600; font-size:12.5px; color:var(--text-1); margin:6px 0 8px; }
+  .section-hint{ font-weight:400; font-size:11.5px; color:var(--text-3); margin-left:4px; }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .chip{
+    display:flex; align-items:center; gap:7px;
+    font-weight:600; font-size:13px; color:var(--text-2);
+    background:var(--field); border:1.5px solid transparent;
+    padding:9px 14px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip.active{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .chip svg{ width:15px; height:15px; }
+  .cgu-row{ display:flex; align-items:flex-start; gap:10px; margin:14px 0 20px; }
+  .checkbox{
+    width:22px; height:22px; border-radius:7px; flex-shrink:0;
+    border:1.5px solid var(--border); background:#fff; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .15s ease; margin-top:1px;
+  }
+  .checkbox.checked{ background:var(--accent); border-color:var(--accent); }
+  .checkbox.checked::after{ content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+  .cgu-text{ font-weight:400; font-size:12.5px; color:var(--text-2); line-height:1.5; }
+  .cgu-text a{ color:var(--accent); font-weight:600; text-decoration:none; }
+  .cta-light{
+    width:100%;
+    background:var(--accent); color:#fff; border:none;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+    padding:16px 0; border-radius:16px; cursor:pointer;
+    box-shadow:0 14px 30px var(--accent-glow);
+    margin-bottom:18px;
+  }
+  .cta-light:active{ transform:scale(.98); }
+  .login-row{
+    text-align:center; font-weight:500; font-size:13.5px;
+    color:var(--text-2); padding-bottom:10px;
+  }
+  .login-row a{ color:var(--accent); font-weight:700; text-decoration:none; cursor:pointer; }
+  .forgot{
+    text-align:right; margin:-4px 0 16px;
+  }
+  .forgot a{
+    font-weight:600; font-size:12.5px; color:var(--accent); text-decoration:none; cursor:pointer;
+  }
+
+  /* ========== HOME PLACEHOLDER ========== */
+  #home{ background:#FFFFFF; }
+  .home-inner{
+    position:absolute; top:0; right:0; bottom:0; left:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px; text-align:center;
+  }
+  .home-emoji{ font-size:54px; margin-bottom:18px; }
+  .home-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:24px;
+    color:var(--text-1); margin-bottom:10px;
+  }
+  .home-desc{
+    font-weight:500; font-size:14.5px; color:var(--text-2);
+    line-height:1.6; max-width:280px; margin-bottom:28px;
+  }
+  .home-btn{
+    background:var(--field); color:var(--text-1); border:none;
+    font-weight:600; font-size:14px;
+    padding:13px 22px; border-radius:13px; cursor:pointer;
+  }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SPLASH ============ -->
+  <div class="view" id="splash">
+    <div class="splash-inner">
+      <div class="blob-a"></div>
+      <div class="blob-b"></div>
+      <div class="splash-content">
+        <div class="logo-tile">
+          <img class="nm-logo" src="img/nm-squad-icon.png" alt="NM Squad">
+        </div>
+        <div class="wordmark">NM <span class="brand">Squad</span></div>
+        <div class="splash-tagline">30 ans d'expertise Nutrimuscle.<br><em>Votre recommandation en plus.</em></div>
+      </div>
+      <div class="loader-wrap">
+        <div class="loader-track"><div class="loader-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ WELCOME (slider vidéo) ============ -->
+  <div class="view" id="welcome">
+    <div class="wl-track" id="wlTrack">
+      <div class="wl-slide"><video src="img/slide-1.mp4" muted loop playsinline preload="auto"></video><div class="wl-shade"></div></div>
+      <div class="wl-slide"><video src="img/slide-2.mp4" muted loop playsinline preload="auto"></video><div class="wl-shade"></div></div>
+      <div class="wl-slide"><video src="img/slide-3.mp4" muted loop playsinline preload="auto"></video><div class="wl-shade"></div></div>
+      <div class="wl-slide"><video src="img/slide-4.mp4" muted loop playsinline preload="auto"></video><div class="wl-shade"></div></div>
+    </div>
+    <div class="wl-top">
+      <div class="wl-brand"></div>
+      <button class="wl-skip" id="wlSkip" onclick="wlSkip()">Passer</button>
+    </div>
+    <div class="wl-content">
+      <h2 class="wl-title" id="wlTitle"></h2>
+      <p class="wl-sub" id="wlSub"></p>
+      <div class="wl-dots" id="wlDots"></div>
+      <button class="wl-btn" id="wlCta" onclick="wlNext()">Suivant</button>
+      <span class="wl-signin" onclick="showView('login')">Déjà inscrit ? <b>Se connecter</b></span>
+    </div>
+  </div>
+
+  <!-- ============ SIGNUP ÉTAPE 1 ============ -->
+  <div class="view" id="signup1">
+    <div class="scrollable">
+      <div class="top-row">
+        <button class="back-btn" onclick="showView('welcome')">←</button>
+        <div class="step-pill">Étape 1 sur 2</div>
+      </div>
+      <div class="progress"><div class="fill" style="width:50%"></div></div>
+      <div class="f-title">Rejoignez la<br><em>NM Squad</em></div>
+      <div class="f-subtitle">Choisissez votre méthode d'inscription — vous compléterez votre profil juste après.</div>
+
+      <button class="sso-btn sso-apple" onclick="goSignup2('apple')">
+        <svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor"><path d="M13.1 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.6-3.8z"/><path d="M10.7 2.9c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.9-1 2.9 1.1.1 2.2-.5 2.8-1.4z"/></svg>
+        Continuer avec Apple
+      </button>
+      <button class="sso-btn sso-google" onclick="goSignup2('google')">
+        <svg width="17" height="17" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+        Continuer avec Google
+      </button>
+
+      <div class="or-row-light"><div class="line"></div><div class="or">OU AVEC MON EMAIL</div><div class="line"></div></div>
+
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap"><input type="email" placeholder="marie@email.com"></div>
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <div class="input-wrap">
+          <input type="password" id="signupPwd" placeholder="8 caractères minimum">
+          <button class="eye" onclick="togglePwd('signupPwd')">👁</button>
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+      <button class="cta-light" onclick="goSignup2('email')">Continuer</button>
+      <div class="login-row">Déjà un compte ? <a onclick="showView('login')">Se connecter</a></div>
+    </div>
+  </div>
+
+  <!-- ============ SIGNUP ÉTAPE 2 ============ -->
+  <div class="view" id="signup2">
+    <div class="scrollable">
+      <div class="top-row">
+        <button class="back-btn" onclick="showView('signup1')">←</button>
+        <div class="step-pill">Étape 2 sur 2</div>
+      </div>
+      <div class="progress"><div class="fill" style="width:100%"></div></div>
+      <div class="f-title">Complétez<br>votre <em>profil</em></div>
+      <div class="f-subtitle">Encore quelques informations pour activer votre compte.</div>
+
+      <div class="provider-card" id="providerCard">
+        <div class="provider-ic" id="providerIc"></div>
+        <div class="provider-info">
+          <div class="provider-label" id="providerLabel"></div>
+          <div class="provider-email">marie.durand@gmail.com</div>
+        </div>
+        <div class="provider-check">✓</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Prénom</label>
+          <div class="input-wrap"><input type="text" id="fName" placeholder="Marie"></div>
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <div class="input-wrap"><input type="text" id="lName" placeholder="Durand"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Téléphone</label>
+        <div class="input-wrap"><input type="tel" placeholder="+33 6 12 34 56 78"></div>
+      </div>
+
+      <div class="section-label">Votre réseau principal <span class="section-hint">— là où vous êtes le plus actif</span></div>
+      <div class="chips">
+        <div class="chip active" onclick="selectChip(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </div>
+        <div class="chip" onclick="selectChip(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .53.04.77.12V9.77a5.76 5.76 0 0 0-.77-.05 5.66 5.66 0 1 0 5.66 5.66V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.22-1.48z"/></svg>
+          TikTok
+        </div>
+        <div class="chip" onclick="selectChip(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.5s-.23-1.63-.94-2.35c-.9-.94-1.9-.95-2.36-1C16.4 3.9 12 3.9 12 3.9s-4.4 0-7.7.25c-.46.05-1.46.06-2.36 1C1.23 5.87 1 7.5 1 7.5S.77 9.41.77 11.32v1.79c0 1.9.23 3.82.23 3.82s.23 1.63.94 2.35c.9.94 2.08.91 2.61 1.01 1.9.18 8.45.24 8.45.24s4.4-.01 7.7-.25c.46-.06 1.46-.06 2.36-1 .71-.73.94-2.36.94-2.36s.23-1.9.23-3.81v-1.79C23.23 9.41 23 7.5 23 7.5zM9.7 15.27V8.6l6.08 3.35L9.7 15.27z"/></svg>
+          YouTube
+        </div>
+        <div class="chip" onclick="selectChip(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.09 24 18.1 24 12.07z"/></svg>
+          Facebook
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="input-wrap">
+          <span class="prefix">@</span>
+          <input type="text" placeholder="votre_pseudo">
+        </div>
+      </div>
+
+      <div class="cgu-row">
+        <div class="checkbox" id="cguBox" onclick="toggleCgu()"></div>
+        <div class="cgu-text">J'accepte les <a href="#">Conditions Générales d'Utilisation</a> et la <a href="#">Politique de confidentialité</a> du programme.</div>
+      </div>
+
+      <button class="cta-light" onclick="goScreen('home')">Créer mon compte</button>
+    </div>
+  </div>
+
+  <!-- ============ LOGIN ============ -->
+  <div class="view" id="login">
+    <div class="scrollable">
+      <div class="top-row">
+        <button class="back-btn" onclick="showView('welcome')">←</button>
+      </div>
+      <div class="f-title">Bon retour parmi<br>nous <em>👋</em></div>
+      <div class="f-subtitle">Connectez-vous pour retrouver vos prescriptions et vos gains.</div>
+
+      <button class="sso-btn sso-apple" onclick="goScreen('home')">
+        <svg width="16" height="18" viewBox="0 0 16 19" fill="currentColor"><path d="M13.1 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.6-3.8z"/><path d="M10.7 2.9c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.9-1 2.9 1.1.1 2.2-.5 2.8-1.4z"/></svg>
+        Continuer avec Apple
+      </button>
+      <button class="sso-btn sso-google" onclick="goScreen('home')">
+        <svg width="17" height="17" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+        Continuer avec Google
+      </button>
+
+      <div class="or-row-light"><div class="line"></div><div class="or">OU</div><div class="line"></div></div>
+
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap"><input type="email" placeholder="marie@email.com"></div>
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPwd" placeholder="Votre mot de passe">
+          <button class="eye" onclick="togglePwd('loginPwd')">👁</button>
+        </div>
+      </div>
+      <div class="forgot"><a>Mot de passe oublié ?</a></div>
+
+      <button class="cta-light" onclick="goScreen('home')">Se connecter</button>
+      <div class="login-row">Pas encore de compte ? <a onclick="showView('signup1')">Créer un compte</a></div>
+    </div>
+  </div>
+
+  <!-- ============ HOME (placeholder) ============ -->
+  <div class="view" id="home">
+    <div class="home-inner">
+      <div class="home-emoji">🎉</div>
+      <div class="home-title">Compte créé !</div>
+      <div class="home-desc">L'écran d'accueil est en cours de design — il arrivera dans la prochaine version du prototype.</div>
+      <button class="home-btn" onclick="showView('welcome')">↺ Recommencer le parcours</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  /* ---------- Router ---------- */
+  function showView(id){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("visible"); });
+    document.getElementById(id).classList.add("visible");
+    try{
+      if(window.top !== window.self){
+        var syncId = id === "signup2" ? "signup1" : id;
+        window.top.postMessage({ sync: "auth.html?view=" + syncId }, "*");
+      }
+    }catch(e){}
+    var sc = document.getElementById(id).querySelector(".scrollable");
+    if(sc){ sc.scrollTop = 0; }
+    if(id === "welcome"){ startCarousel(); } else { stopCarousel(); }
+  }
+
+  /* ---------- Vue initiale (param URL) ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const initView = params.get("view") || "splash";
+  if(initView === "splash"){
+    setTimeout(function(){ showView("welcome"); }, 2200);
+  }
+
+  /* ---------- Welcome : slider vidéo ---------- */
+  const wlSlides = [
+    { t:"Prescrivez ce que vous recommandez déjà", s:"Composez un panier Nutrimuscle pour vos clients et partagez-le en un seul lien." },
+    { t:"Gagnez sur chaque vente", s:"Touchez 8% de commission sur chaque produit prescrit, sans effort supplémentaire." },
+    { t:"Suivez vos résultats en temps réel", s:"Vos ventes, vos clics et vos gains, clairs et transparents à chaque instant." },
+    { t:"Soyez payé quand vous voulez", s:"Demandez votre paiement en un geste et développez votre communauté de clients." }
+  ];
+  const WN = wlSlides.length;
+  let wi = 0, wlTimer = null;
+  const wlVids = document.querySelectorAll("#welcome video");
+  document.getElementById("wlDots").innerHTML = wlSlides.map(function(_, k){
+    return '<span class="wl-dot" onclick="wlGo(' + k + '); wlAuto();"></span>';
+  }).join("");
+  function wlRender(){
+    document.getElementById("wlTrack").style.transform = "translateX(-" + (wi * 25) + "%)";
+    document.getElementById("wlTitle").textContent = wlSlides[wi].t;
+    document.getElementById("wlSub").textContent = wlSlides[wi].s;
+    document.querySelectorAll(".wl-dot").forEach(function(d, k){ d.classList.toggle("on", k === wi); });
+    document.getElementById("wlCta").textContent = wi === WN - 1 ? "Commencer" : "Suivant";
+    document.getElementById("wlSkip").style.visibility = wi === WN - 1 ? "hidden" : "visible";
+    wlVids.forEach(function(v, k){
+      if(k === wi){ try{ v.currentTime = 0; const p = v.play(); if(p && p.catch){ p.catch(function(){}); } }catch(e){} }
+      else { try{ v.pause(); }catch(e){} }
+    });
+  }
+  function wlGo(n){ wi = ((n % WN) + WN) % WN; wlRender(); }
+  function wlAuto(){ clearInterval(wlTimer); wlTimer = setInterval(function(){ wlGo(wi + 1); }, 3000); }
+  function wlNext(){
+    if(wi < WN - 1){ wlGo(wi + 1); wlAuto(); }
+    else { clearInterval(wlTimer); showView("signup1"); }
+  }
+  function wlSkip(){ clearInterval(wlTimer); wlGo(WN - 1); }
+  (function(){
+    const tr = document.getElementById("wlTrack");
+    let x0 = null;
+    tr.addEventListener("pointerdown", function(e){ x0 = e.clientX; });
+    tr.addEventListener("pointerup", function(e){
+      if(x0 === null){ return; }
+      const dx = e.clientX - x0;
+      if(dx < -40){ wlGo(wi + 1); wlAuto(); } else if(dx > 40){ wlGo(wi - 1); wlAuto(); }
+      x0 = null;
+    });
+  })();
+  function startCarousel(){ wi = 0; wlRender(); wlAuto(); }
+  function stopCarousel(){
+    clearInterval(wlTimer); wlTimer = null;
+    wlVids.forEach(function(v){ try{ v.pause(); }catch(e){} });
+  }
+
+  /* ---------- Signup ---------- */
+  const appleSvg = '<svg width="16" height="18" viewBox="0 0 16 19" fill="#0E0E12"><path d="M13.1 10.1c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 2.9-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.6-3.8z"/><path d="M10.7 2.9c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.9-1 2.9 1.1.1 2.2-.5 2.8-1.4z"/></svg>';
+  const googleSvg = '<svg width="17" height="17" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+
+  function goSignup2(provider){
+    showView("signup2");
+    const card = document.getElementById("providerCard");
+    const ic = document.getElementById("providerIc");
+    const label = document.getElementById("providerLabel");
+    const fName = document.getElementById("fName");
+    const lName = document.getElementById("lName");
+    if(provider === "apple" || provider === "google"){
+      card.classList.add("visible");
+      ic.innerHTML = provider === "apple" ? appleSvg : googleSvg;
+      label.textContent = provider === "apple" ? "Connecté avec Apple" : "Connecté avec Google";
+      fName.value = "Marie";
+      lName.value = "Durand";
+    } else {
+      card.classList.remove("visible");
+      fName.value = "";
+      lName.value = "";
+    }
+  }
+  function selectChip(el){
+    document.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("active"); });
+    el.classList.add("active");
+  }
+  function toggleCgu(){
+    document.getElementById("cguBox").classList.toggle("checked");
+  }
+  function togglePwd(id){
+    const p = document.getElementById(id);
+    p.type = p.type === "password" ? "text" : "password";
+  }
+  showView(initView);
+</script>
+
+</body>
+</html>

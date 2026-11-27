@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Prescription — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9; --surface:#FFFFFF; --field:#F4F4F6;
+    --text-1:#0E0E12; --text-2:#55555E; --text-3:#9B9BA4; --border:#ECECEF;
+    --accent:#0093E5; --accent-soft:#E6F4FD; --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954; --success-soft:#E9F9EF;
+    --warn:#F5A623; --warn-soft:#FFF4E0;
+    --danger:#E5484D; --danger-soft:#FDEBEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg); position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{ height:calc(100dvh - 48px); max-height:900px; border-radius:36px; box-shadow:0 30px 70px rgba(0,0,0,.3); }
+  }
+
+  /* ===== Header ===== */
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 12px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .back-btn{
+    width:44px; height:44px; border-radius:14px; flex-shrink:0;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:20px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+
+  /* ===== Scroll ===== */
+  .scroll{
+    position:absolute; inset:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 68px) 20px 120px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  .sec{
+    display:flex; align-items:center; justify-content:space-between;
+    font-weight:700; font-size:11px; letter-spacing:.07em; color:var(--text-3);
+    margin:20px 2px 9px;
+  }
+  .sec:first-child{ margin-top:4px; }
+  .sec .cnt{
+    font-weight:700; font-size:10.5px; letter-spacing:0;
+    background:var(--accent-soft); color:var(--accent);
+    border-radius:99px; padding:2px 8px;
+  }
+
+  /* ===== Champs ===== */
+  .input, .textarea{
+    width:100%; border:1.5px solid transparent; outline:none;
+    background:var(--surface); border-color:var(--border);
+    border-radius:15px; padding:14px 15px;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:15px; color:var(--text-1);
+    transition:border-color .15s ease;
+  }
+  .input:focus, .textarea:focus{ border-color:var(--accent); }
+  .input::placeholder, .textarea::placeholder{ color:var(--text-3); font-weight:500; }
+  .textarea{ resize:none; height:92px; font-weight:500; font-size:14px; line-height:1.45; }
+  .field-foot{
+    display:flex; justify-content:space-between; gap:10px;
+    font-weight:500; font-size:11.5px; color:var(--text-3);
+    margin:7px 3px 0;
+  }
+
+  /* ===== Produits ===== */
+  .items{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; overflow:hidden;
+  }
+  .item{ display:flex; align-items:center; gap:12px; padding:12px 13px; }
+  .item + .item{ border-top:1px solid var(--field); }
+  .item .im{
+    width:54px; height:54px; border-radius:14px; flex-shrink:0;
+    background:var(--field) center/cover no-repeat;
+  }
+  .item .info{ flex:1; min-width:0; }
+  .item .nm{
+    font-weight:700; font-size:13.5px; color:var(--text-1); line-height:1.3;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .item .pr{ font-weight:600; font-size:12.5px; color:var(--text-2); margin-top:2px; }
+  .flv{
+    display:inline-block; margin:5px 6px 0 0; border:1.5px solid var(--border); background:var(--surface);
+    border-radius:8px; padding:2px 8px; cursor:pointer;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:11px; color:var(--text-2);
+  }
+  .item .gain{
+    display:inline-block; margin-top:5px;
+    font-weight:700; font-size:10.5px;
+    background:var(--success-soft); color:var(--success);
+    border-radius:7px; padding:3px 7px;
+  }
+  .item .oos{
+    display:inline-block; margin-top:5px;
+    font-weight:700; font-size:10.5px;
+    background:var(--warn-soft); color:var(--warn);
+    border-radius:7px; padding:3px 7px;
+  }
+  .stepper{
+    display:flex; align-items:center; gap:2px; flex-shrink:0;
+    background:var(--field); border-radius:12px; padding:3px;
+  }
+  .stepper button{
+    width:32px; height:32px; border:none; border-radius:10px;
+    background:var(--surface); color:var(--text-1);
+    font-weight:700; font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .stepper button.rm{ color:var(--danger); font-size:14px; }
+  .stepper .q{ min-width:24px; text-align:center; font-weight:700; font-size:14px; color:var(--text-1); }
+
+  .add-btn{
+    width:100%; margin-top:10px;
+    border:1.5px dashed var(--accent); background:var(--accent-soft);
+    color:var(--accent); border-radius:16px;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:14px;
+    padding:14px 0; cursor:pointer;
+  }
+  .empty-items{
+    text-align:center; padding:26px 20px;
+    font-weight:500; font-size:13px; color:var(--text-3); line-height:1.5;
+  }
+  .empty-items .e-ic{ font-size:28px; margin-bottom:6px; }
+
+  /* ===== Récap ===== */
+  .recap{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:6px 16px;
+  }
+  .rc-row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:11px 0; font-weight:500; font-size:13.5px; color:var(--text-2);
+  }
+  .rc-row + .rc-row{ border-top:1px solid var(--field); }
+  .rc-row b{ font-weight:700; color:var(--text-1); }
+  .rc-row.disc b{ color:var(--success); }
+  .rc-row.gain{ color:var(--text-1); font-weight:700; }
+  .rc-row.gain b{
+    font-family:'Outfit',sans-serif; font-size:18px; color:var(--accent);
+  }
+  .rc-note{
+    display:flex; gap:8px;
+    font-weight:500; font-size:11.5px; color:var(--text-3); line-height:1.5;
+    margin:10px 4px 0;
+  }
+
+  /* ===== CTA ===== */
+  .cta-bar{
+    position:absolute; left:0; right:0; bottom:0; z-index:25;
+    padding:18px 20px max(18px, env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(247,247,249,0), var(--bg) 34%);
+  }
+  .cta{
+    width:100%; border:none; border-radius:17px;
+    background:var(--accent); color:#fff;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+    padding:16px 0; cursor:pointer;
+    box-shadow:0 12px 28px var(--accent-glow);
+    transition:opacity .15s ease;
+  }
+  .cta:active{ transform:scale(.98); }
+  .cta.dim{ opacity:.45; box-shadow:none; }
+
+  /* ===== Sheet sélection produits ===== */
+  .sheet-overlay{
+    position:absolute; inset:0; z-index:40;
+    background:rgba(10,10,15,.4);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface); border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    height:84%; display:flex; flex-direction:column;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{ width:40px; height:5px; border-radius:9px; background:var(--border); margin:10px auto 12px; flex-shrink:0; }
+  .pk-head{ padding:0 20px 10px; flex-shrink:0; }
+  .pk-title{ font-family:'Outfit',sans-serif; font-weight:700; font-size:18px; color:var(--text-1); margin-bottom:12px; }
+  .search{
+    display:flex; align-items:center; gap:9px;
+    background:var(--field); border-radius:14px; padding:0 13px;
+  }
+  .search svg{ width:17px; height:17px; stroke:var(--text-3); fill:none; flex-shrink:0; }
+  .search input{
+    flex:1; border:none; outline:none; background:transparent;
+    font-family:'Inter',sans-serif; font-weight:500; font-size:14.5px; color:var(--text-1);
+    padding:12px 0;
+  }
+  .pk-list{ flex:1; overflow-y:auto; padding:0 20px; }
+  .pk-list::-webkit-scrollbar{ display:none; }
+  .pk{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 0; cursor:pointer;
+  }
+  .pk + .pk{ border-top:1px solid var(--field); }
+  .pk .im{ width:48px; height:48px; border-radius:13px; flex-shrink:0; background:var(--field) center/cover no-repeat; }
+  .pk .info{ flex:1; min-width:0; }
+  .pk .nm{ font-weight:700; font-size:13.5px; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pk .sb{ font-weight:500; font-size:12px; color:var(--text-3); margin-top:2px; }
+  .pk .sb .g{ color:var(--success); font-weight:700; }
+  .pk .ck{
+    width:26px; height:26px; border-radius:9px; flex-shrink:0;
+    border:2px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px; font-weight:800;
+  }
+  .pk.on .ck{ background:var(--accent); border-color:var(--accent); }
+  .pk.dis{ opacity:.45; cursor:default; }
+  .pk-foot{ padding:12px 20px max(18px, env(safe-area-inset-bottom)); flex-shrink:0; border-top:1px solid var(--border); }
+
+  /* ===== Toast ===== */
+  .toast{
+    position:absolute; left:50%; bottom:104px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:400; pointer-events:none;
+    max-width:88%; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  html.dark .cta-bar{ background:linear-gradient(180deg, rgba(15,15,21,0), #0F0F15 34%); }
+  html.dark .stepper button{ background:#32323F; }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <button class="back-btn" onclick="leave()">←</button>
+    <div class="h-title" id="hTitle">Nouvelle prescription</div>
+  </div>
+
+  <div class="scroll">
+    <div class="sec">NOM DE LA PRESCRIPTION</div>
+    <input class="input" id="name" maxlength="48" placeholder="Ex : Recovery Routine" oninput="refreshCta()">
+
+    <div class="sec">PRODUITS <span class="cnt" id="cnt">0</span></div>
+    <div class="items" id="items"></div>
+    <button class="add-btn" onclick="openPicker()">＋ Ajouter des produits</button>
+
+    <div class="sec">MESSAGE À VOTRE CLIENT <span style="font-weight:500;letter-spacing:0">Facultatif</span></div>
+    <textarea class="textarea" id="note" maxlength="200" placeholder="Ex : À prendre après chaque séance, pendant 4 semaines." oninput="noteCount()"></textarea>
+    <div class="field-foot"><span>Affiché à votre client quand il ouvre le lien.</span><span id="noteCnt">0/200</span></div>
+
+    <div class="sec">RÉCAPITULATIF</div>
+    <div class="recap" id="recap"></div>
+    <div class="rc-note"><span>ℹ️</span><span id="rcNote"></span></div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta dim" id="cta" onclick="submit()">Créer et partager</button>
+  </div>
+
+  <!-- Sheet : choix des produits -->
+  <div class="sheet-overlay" id="ov" onclick="closePicker()"></div>
+  <div class="sheet" id="picker">
+    <div class="sheet-grab"></div>
+    <div class="pk-head">
+      <div class="pk-title">Ajouter des produits</div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="pkSearch" placeholder="Rechercher un produit…" oninput="renderPicker()">
+      </div>
+    </div>
+    <div class="pk-list" id="pkList"></div>
+    <div class="pk-foot"><button class="cta" onclick="closePicker()">Valider</button></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="qr.js"></script>
+<script src="store.js"></script>
+<script src="share.js"></script>
+<script>
+  const S = window.SMB;
+  const params = new URLSearchParams(location.search);
+  const editId = params.get("id");
+  const editing = editId ? S.get(editId) : null;
+  let items = [];
+
+  /* ---------- Initialisation : édition, pré-remplissage, ajout ---------- */
+  if(editing){
+    document.getElementById("hTitle").textContent = "Modifier la prescription";
+    document.getElementById("cta").textContent = "Enregistrer";
+    document.getElementById("name").value = editing.name;
+    document.getElementById("note").value = editing.note || "";
+    items = editing.items.map(function(it){ return { id:it.id, qt:it.qt, fl:it.fl }; });
+  } else {
+    const pre = (params.get("prefill") || params.get("add") || "").split(",").filter(Boolean);
+    pre.forEach(function(id){ const pr = S.product(id); if(pr){ items.push({ id:id, qt:1, fl:(pr.fl ? pr.fl[0] : undefined) }); } });
+  }
+
+  function leave(){
+    if(params.get("from") === "wishlist"){ S.go("14_wishlist.html"); return; }
+    if(params.get("from") === "catalogue"){ S.go("05_catalogue.html"); return; }
+    S.go("06_prescriptions.html");
+  }
+
+  /* ---------- Rendu des produits ---------- */
+  function renderItems(){
+    const el = document.getElementById("items");
+    document.getElementById("cnt").textContent = items.reduce(function(a, b){ return a + b.qt; }, 0);
+    if(items.length === 0){
+      el.innerHTML = '<div class="empty-items"><div class="e-ic">🧺</div>Aucun produit pour l\'instant.<br>Ajoutez ce que vous recommandez à votre client.</div>';
+    } else {
+      el.innerHTML = items.map(function(it, i){
+        const p = S.product(it.id);
+        const tag = p.stock
+          ? '<span class="gain">+' + S.fmt(S.commission(p)) + ' / unité · ' + S.rate(p) + ' %</span>'
+          : '<span class="oos">⚠ En rupture, retiré du panier client</span>';
+        const flv = (p.fl && p.fl.length)
+          ? '<button class="flv" onclick="cycleFl(' + i + ')">' + S.FLAVORS[it.fl || p.fl[0]].nm + (p.fl.length > 1 ? ' ⌄' : '') + '</button>'
+          : '';
+        return '<div class="item"><div class="im" style="background-image:url(\'' + p.img + '\')"></div>'
+          + '<div class="info"><div class="nm">' + p.name + '</div><div class="pr">' + S.fmt(p.price) + (p.size ? ' · ' + p.size : '') + '</div>' + flv + tag + '</div>'
+          + '<div class="stepper">'
+          + (it.qt === 1
+              ? '<button class="rm" onclick="dec(' + i + ')" aria-label="Retirer">🗑</button>'
+              : '<button onclick="dec(' + i + ')" aria-label="Moins">−</button>')
+          + '<div class="q">' + it.qt + '</div>'
+          + '<button onclick="inc(' + i + ')" aria-label="Plus">+</button></div></div>';
+      }).join("");
+    }
+    renderRecap();
+    refreshCta();
+  }
+  function cycleFl(i){
+    const p = S.product(items[i].id);
+    const cur = p.fl.indexOf(items[i].fl || p.fl[0]);
+    items[i].fl = p.fl[(cur + 1) % p.fl.length];
+    renderItems();
+  }
+  function inc(i){ if(items[i].qt < 9){ items[i].qt++; renderItems(); } }
+  function dec(i){
+    if(items[i].qt > 1){ items[i].qt--; }
+    else { const nm = S.product(items[i].id).name; items.splice(i, 1); toast("« " + nm + " » retiré"); }
+    renderItems();
+  }
+
+  /* ---------- Récapitulatif ---------- */
+  function renderRecap(){
+    const live = items.filter(function(it){ return S.product(it.id).stock; });
+    const total = S.cartTotal(live);
+    const disc = total * S.RULES.clientDiscount / 100;
+    const gain = S.cartCommission(live);
+    document.getElementById("recap").innerHTML =
+        '<div class="rc-row"><span>Panier au prix public</span><b>' + S.fmt(total) + '</b></div>'
+      + '<div class="rc-row disc"><span>Remise client (' + S.RULES.clientDiscount + ' %)</span><b>−' + S.fmt(disc) + '</b></div>'
+      + '<div class="rc-row"><span>Votre client paie</span><b>' + S.fmt(total - disc) + '</b></div>'
+      + '<div class="rc-row gain"><span>Votre commission estimée</span><b>' + S.fmt(gain) + '</b></div>';
+    document.getElementById("rcNote").textContent =
+      "Calculée sur le montant HT payé par votre client, au taux de chaque produit (" + S.RULES.defaultRate + " % par défaut). Elle vous est attribuée à chaque commande passée via ce lien.";
+  }
+
+  function noteCount(){
+    document.getElementById("noteCnt").textContent = document.getElementById("note").value.length + "/200";
+  }
+  function refreshCta(){
+    const ok = document.getElementById("name").value.trim() && items.length > 0;
+    document.getElementById("cta").classList.toggle("dim", !ok);
+  }
+
+  /* ---------- Sélecteur de produits ---------- */
+  function has(id){ return items.some(function(it){ return it.id === id; }); }
+  function openPicker(){
+    document.getElementById("pkSearch").value = "";
+    renderPicker();
+    document.getElementById("ov").classList.add("open");
+    document.getElementById("picker").classList.add("open");
+  }
+  function closePicker(){
+    document.getElementById("ov").classList.remove("open");
+    document.getElementById("picker").classList.remove("open");
+  }
+  function renderPicker(){
+    const q = document.getElementById("pkSearch").value.trim().toLowerCase();
+    const list = S.PRODUCTS.filter(function(p){
+      return !q || p.name.toLowerCase().indexOf(q) !== -1 || p.col.toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById("pkList").innerHTML = list.map(function(p){
+      const on = has(p.id);
+      const sub = p.stock
+        ? S.fmt(p.price) + ' · <span class="g">+' + S.fmt(S.commission(p)) + ' pour vous</span>'
+        : 'Rupture de stock';
+      return '<div class="pk' + (on ? ' on' : '') + (p.stock ? '' : ' dis') + '" onclick="' + (p.stock ? 'togglePick(\'' + p.id + '\')' : '') + '">'
+        + '<div class="im" style="background-image:url(\'' + p.img + '\')"></div>'
+        + '<div class="info"><div class="nm">' + p.name + '</div><div class="sb">' + sub + '</div></div>'
+        + '<div class="ck">' + (on ? '✓' : '') + '</div></div>';
+    }).join("") || '<div class="empty-items">Aucun produit trouvé.</div>';
+  }
+  function togglePick(id){
+    if(has(id)){ items = items.filter(function(it){ return it.id !== id; }); }
+    else { const pr = S.product(id); items.push({ id:id, qt:1, fl:(pr.fl ? pr.fl[0] : undefined) }); }
+    renderPicker();
+    renderItems();
+  }
+
+  /* ---------- Validation ---------- */
+  function submit(){
+    const name = document.getElementById("name").value.trim();
+    const note = document.getElementById("note").value.trim();
+    if(!name){ toast("Donnez un nom à votre prescription"); document.getElementById("name").focus(); return; }
+    if(items.length === 0){ toast("Ajoutez au moins un produit"); return; }
+    if(editing){
+      editing.name = name; editing.note = note; editing.items = items;
+      S.upsert(editing);
+      toast("Prescription enregistrée ✓");
+      setTimeout(function(){ S.go("06_prescriptions.html"); }, 700);
+      return;
+    }
+    const p = S.create(name, items, note);
+    window.SMBShare.prescription(p, {
+      title: "Prescription créée 🎉",
+      onClose: function(){ S.go("06_prescriptions.html"); }
+    });
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  noteCount();
+  renderItems();
+</script>
+</body>
+</html>

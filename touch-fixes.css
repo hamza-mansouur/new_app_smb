@@ -1,0 +1,24 @@
+/* ===== Correctifs zones tactiles (minimum 44px iOS) ===== */
+
+/* Boutons icônes agrandis au minimum requis */
+.icon-btn{ width:44px; height:44px; }
+.back-btn{ width:44px; height:44px; }
+.search-btn{ width:44px; height:44px; }
+.pf-edit{ width:42px; height:42px; }
+
+/* Petits boutons : zone de tap étendue sans changer le visuel */
+.p-add, .p-action, .eye, .cp{
+  position:relative;
+}
+/* .p-fav est déjà en position:absolute (coin de l'image) — on ne touche pas
+   à sa position, on ajoute seulement le z-index et la zone de tap */
+.p-fav{ z-index:3; }
+.p-add::after, .p-fav::after, .p-action::after, .cp::after{
+  content:'';
+  position:absolute;
+  top:-9px; left:-9px; right:-9px; bottom:-9px;
+}
+
+/* ===== Logo NM Squad dans les tuiles de marque ===== */
+.nm-logo{ width:100% !important; height:100% !important; display:block; object-fit:contain; }
+:has(> .nm-logo){ background:transparent !important; overflow:visible; }

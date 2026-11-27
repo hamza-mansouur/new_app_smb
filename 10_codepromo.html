@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mon code promo — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+    --success-soft:#E9F9EF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 12px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .back-btn{
+    width:42px; height:42px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:20px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 66px) 20px 40px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  /* ===== Coupon ===== */
+  .coupon{
+    background:var(--accent);
+    border-radius:24px;
+    color:#fff; margin-bottom:14px;
+    box-shadow:0 16px 36px var(--accent-glow);
+    position:relative; overflow:hidden;
+  }
+  .coupon::before, .coupon::after{
+    content:''; position:absolute; top:58%;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--bg); transform:translateY(-50%);
+  }
+  .coupon::before{ left:-13px; }
+  .coupon::after{ right:-13px; }
+  .cp-top{
+    padding:22px 22px 18px; text-align:center; position:relative;
+  }
+  .cp-deco{
+    position:absolute; top:-30px; right:-30px;
+    width:110px; height:110px; border-radius:50%;
+    background:rgba(255,255,255,.09);
+  }
+  .cp-label{ font-weight:600; font-size:12px; opacity:.85; margin-bottom:10px; letter-spacing:.06em; }
+  .cp-code{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:38px;
+    letter-spacing:.12em; line-height:1;
+  }
+  .cp-desc{ font-weight:600; font-size:13px; opacity:.9; margin-top:10px; }
+  .cp-sep{
+    border-top:2.5px dashed rgba(255,255,255,.35);
+    margin:0 22px;
+  }
+  .cp-bottom{
+    padding:16px 22px 20px;
+    display:flex; gap:10px;
+  }
+  .cp-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+    padding:13px 0; border-radius:14px; cursor:pointer; border:none;
+  }
+  .cp-copy{ background:#fff; color:var(--accent); }
+  .cp-share{
+    background:rgba(255,255,255,.14); color:#fff;
+    border:1.5px solid rgba(255,255,255,.55);
+  }
+  .cp-btn:active{ transform:scale(.97); }
+
+  /* ===== Comment ça marche ===== */
+  .how{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:16px; margin-bottom:20px;
+  }
+  .how-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:14.5px;
+    color:var(--text-1); margin-bottom:13px;
+  }
+  .how-step{
+    display:flex; align-items:flex-start; gap:12px;
+    padding:8px 0;
+  }
+  .how-num{
+    width:26px; height:26px; border-radius:9px; flex-shrink:0;
+    background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:12px;
+  }
+  .how-tx{ font-weight:500; font-size:12.5px; color:var(--text-2); line-height:1.5; padding-top:3px; }
+  .how-tx b{ color:var(--text-1); }
+
+  /* ===== Stats ===== */
+  .sec-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:17px;
+    color:var(--text-1); letter-spacing:-.01em; margin-bottom:12px;
+  }
+  .stats-grid{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-bottom:20px;
+  }
+  .stat{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:13px 12px;
+  }
+  .stat .v{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:18px;
+    color:var(--text-1); letter-spacing:-.01em;
+  }
+  .stat .l{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:2px; line-height:1.3; }
+
+  /* ===== Dernières utilisations ===== */
+  .uses-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:4px 15px;
+  }
+  .use-row{
+    display:flex; align-items:center; gap:12px; padding:12px 0;
+  }
+  .use-row + .use-row{ border-top:1px solid var(--field); }
+  .use-ic{
+    width:38px; height:38px; border-radius:12px; flex-shrink:0;
+    background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .use-info{ flex:1; min-width:0; }
+  .use-nm{ font-weight:600; font-size:13px; color:var(--text-1); }
+  .use-dt{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:2px; }
+  .use-com{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:13.5px;
+    color:var(--success); flex-shrink:0;
+  }
+
+  .toast{
+    position:absolute; left:50%; bottom:40px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:60; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <button class="back-btn" onclick="goScreen('home')">←</button>
+    <div class="h-title">Mon code promo</div>
+  </div>
+
+  <div class="scroll">
+
+    <!-- Coupon -->
+    <div class="coupon">
+      <div class="cp-top">
+        <div class="cp-deco"></div>
+        <div class="cp-label">VOTRE CODE EXCLUSIF</div>
+        <div class="cp-code">MARIE-NM10</div>
+        <div class="cp-desc">−10% pour vos clients, à chaque commande</div>
+      </div>
+      <div class="cp-sep"></div>
+      <div class="cp-bottom">
+        <button class="cp-btn cp-copy" id="copyBtn" onclick="copyCode()">⧉ Copier</button>
+        <button class="cp-btn cp-share" onclick="shareCode()">↗ Partager</button>
+      </div>
+    </div>
+
+    <!-- Comment ça marche -->
+    <div class="how">
+      <div class="how-title">Comment ça marche ?</div>
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-tx"><b>Partagez votre code</b> — en live, en présentiel, à l'oral… partout où un lien ne passe pas.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-tx">Votre client <b>saisit le code au paiement</b> et profite de sa réduction.</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-tx"><b>La vente vous est attribuée</b> automatiquement — commission visible dans vos stats.</div>
+      </div>
+    </div>
+
+    <!-- Stats d'usage -->
+    <div class="sec-title">Performance du code</div>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="v">64</div>
+        <div class="l">Utilisations totales</div>
+      </div>
+      <div class="stat">
+        <div class="v">$1,890</div>
+        <div class="l">CA généré</div>
+      </div>
+      <div class="stat">
+        <div class="v">$189</div>
+        <div class="l">Commissions</div>
+      </div>
+    </div>
+
+    <!-- Dernières utilisations -->
+    <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center">Dernières utilisations <span class="lv-link" onclick="openAllUses()">Tout voir ›</span></div>
+    <div class="uses-card" id="usesList"></div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="listview.js"></script>
+<script src="qr.js"></script>
+<script src="store.js"></script>
+<script src="share.js"></script>
+<script>
+  const uses = [
+    { amt:"$51.60", dt:"Aujourd'hui 09:15 · Protimuscle® × 2", com:"+$5.16" },
+    { amt:"$49.80", dt:"12 juil. 16:20 · Multivitamines Max", com:"+$4.98" },
+    { amt:"$19.80", dt:"10 juil. 19:08 · Lactium®", com:"+$1.98" },
+    { amt:"$65.95", dt:"8 juil. 11:42 · Whey Native Isolate", com:"+$6.60" },
+    { amt:"$34.95", dt:"5 juil. 18:03 · Clear Collagen Kombucha", com:"+$3.50" },
+    { amt:"$89.85", dt:"1 juil. 08:57 · Pack Sommeil & Récupération", com:"+$8.99" },
+    { amt:"$22.95", dt:"28 juin 21:16 · Essential Electrolytes", com:"+$2.30" },
+    { amt:"$44.90", dt:"24 juin 13:30 · Collagène Peptides Peptan® × 2", com:"+$4.49" }
+  ];
+  function useRow(u){
+    return '<div class="use-row"><div class="use-ic">🏷️</div><div class="use-info">'
+      + '<div class="use-nm">Commande de ' + u.amt + '</div><div class="use-dt">' + u.dt + '</div></div>'
+      + '<div class="use-com">' + u.com + '</div></div>';
+  }
+  function renderUses(){
+    document.getElementById("usesList").innerHTML = uses.slice(0, 3).map(useRow).join("")
+      + window.SMBList.more(uses.length - 3, "autres · Tout voir", "openAllUses()");
+  }
+  function openAllUses(){
+    window.SMBList.open({ title:"Utilisations du code", subtitle:"MARIE-NM10 · " + uses.length + " dernières commandes", html:uses.map(useRow).join("") });
+  }
+  renderUses();
+  function shareCode(){
+    window.SMBShare.open({
+      title: "Partager mon code",
+      subtitle: "MARIE-NM10 · −" + window.SMB.RULES.clientDiscount + " % pour vos clients",
+      url: "nutrimuscle.com/?code=MARIE-NM10",
+      slug: "code-marie10",
+      message: "Profitez de −" + window.SMB.RULES.clientDiscount + " % sur toute la boutique avec mon code MARIE-NM10, appliqué automatiquement via ce lien :",
+      hint: "Le QR ouvre la boutique avec le code déjà appliqué."
+    });
+  }
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  function copyCode(){
+    if(navigator.clipboard){ navigator.clipboard.writeText("MARIE-NM10").catch(function(){}); }
+    const b = document.getElementById("copyBtn");
+    b.textContent = "✓ Copié !";
+    toast("Code MARIE-NM10 copié dans le presse-papier");
+    setTimeout(function(){ b.textContent = "⧉ Copier"; }, 2000);
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Produit — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9; --surface:#FFFFFF; --field:#F4F4F6;
+    --text-1:#0E0E12; --text-2:#55555E; --text-3:#9B9BA4; --border:#ECECEF;
+    --accent:#0093E5; --accent-soft:#E6F4FD; --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954; --success-soft:#E9F9EF;
+    --warn:#F5A623; --warn-soft:#FFF4E0;
+    --danger:#E5484D; --danger-soft:#FDEBEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{ background:#E4E4E9; font-family:'Inter','Segoe UI',Arial,sans-serif; display:flex; align-items:center; justify-content:center; }
+  .app{ width:100%; max-width:430px; height:100dvh; background:var(--bg); position:relative; overflow:hidden; }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{ height:calc(100dvh - 48px); max-height:900px; border-radius:36px; box-shadow:0 30px 70px rgba(0,0,0,.3); }
+  }
+
+  .scroll{ position:absolute; inset:0; overflow-y:auto; padding-bottom:120px; }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  /* ===== Hero image ===== */
+  .hero{
+    position:relative; width:100%; aspect-ratio:1/1;
+    background:var(--field) center/cover no-repeat;
+  }
+  .hero::after{
+    content:''; position:absolute; left:0; right:0; bottom:0; height:70px;
+    background:linear-gradient(180deg, rgba(0,0,0,0), var(--bg));
+  }
+  .top{
+    position:absolute; top:0; left:0; right:0; z-index:10;
+    display:flex; justify-content:space-between;
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 0;
+  }
+  .round{
+    width:44px; height:44px; border-radius:14px; border:none; cursor:pointer;
+    background:rgba(255,255,255,.94); color:#0E0E12;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+    box-shadow:0 4px 14px rgba(0,0,0,.14);
+  }
+  .badges{ position:absolute; left:20px; bottom:26px; z-index:2; display:flex; gap:6px; }
+  .bdg{ font-weight:700; font-size:10.5px; letter-spacing:.05em; border-radius:7px; padding:4px 8px; background:var(--accent); color:#fff; }
+  .bdg.promo{ background:var(--danger); }
+  .bdg.oos{ background:#0E0E12; }
+
+  .body{ padding:4px 20px 0; }
+  .col{ font-weight:700; font-size:11px; letter-spacing:.07em; color:var(--accent); margin-bottom:5px; }
+  .name{ font-family:'Outfit',sans-serif; font-weight:700; font-size:23px; line-height:1.2; color:var(--text-1); letter-spacing:-.02em; }
+  .price-row{ display:flex; align-items:baseline; gap:9px; margin-top:8px; }
+  .price{ font-family:'Outfit',sans-serif; font-weight:700; font-size:21px; color:var(--text-1); }
+  .old{ font-weight:600; font-size:14px; color:var(--text-3); text-decoration:line-through; }
+  .stock{ margin-left:auto; font-weight:700; font-size:11.5px; }
+  .stock.ok{ color:var(--success); }
+  .stock.ko{ color:var(--warn); }
+
+  /* ===== Carte gain ===== */
+  .gain{
+    margin-top:16px;
+    background:var(--accent); color:#fff;
+    border-radius:20px; padding:16px 17px;
+    box-shadow:0 14px 30px var(--accent-glow);
+    position:relative; overflow:hidden;
+  }
+  .gain::after{ content:''; position:absolute; top:-36px; right:-36px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.1); }
+  .g-l{ font-weight:600; font-size:12.5px; opacity:.85; }
+  .g-v{ font-family:'Outfit',sans-serif; font-weight:700; font-size:28px; letter-spacing:-.02em; margin-top:2px; }
+  .g-v small{ font-family:'Inter',sans-serif; font-weight:600; font-size:13px; opacity:.85; }
+  .g-s{ font-weight:500; font-size:11.5px; opacity:.85; margin-top:6px; line-height:1.45; position:relative; z-index:2; }
+
+  .fl-row{ display:flex; gap:12px; overflow-x:auto; margin:0 -20px; padding:0 20px 2px; scrollbar-width:none; }
+  .fl-row::-webkit-scrollbar{ display:none; }
+  .fl{ flex-shrink:0; width:70px; text-align:center; font-weight:600; font-size:11px; color:var(--text-2); line-height:1.3; }
+  .fl .im{ width:62px; height:62px; border-radius:50%; margin:0 auto 6px; background:var(--field) center/cover no-repeat; border:2px solid var(--surface); box-shadow:0 0 0 1.5px var(--border); }
+  .sec{ font-weight:700; font-size:11px; letter-spacing:.07em; color:var(--text-3); margin:22px 2px 9px; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:14px 15px; }
+  .pitch{ display:flex; gap:10px; align-items:flex-start; font-weight:600; font-size:13.5px; color:var(--text-1); line-height:1.4; }
+  .pitch + .pitch{ margin-top:10px; }
+  .pitch .ck{ width:22px; height:22px; border-radius:8px; flex-shrink:0; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+  .from{ font-weight:500; font-size:11.5px; color:var(--text-3); margin-top:11px; padding-top:10px; border-top:1px solid var(--field); }
+  .desc{ font-weight:500; font-size:13.5px; color:var(--text-2); line-height:1.6; }
+  .in-presc{ display:flex; align-items:center; gap:10px; padding:4px 0; cursor:pointer; }
+  .in-presc + .in-presc{ border-top:1px solid var(--field); padding-top:10px; margin-top:6px; }
+  .in-presc .n{ flex:1; font-weight:600; font-size:13.5px; color:var(--text-1); }
+  .in-presc .q{ font-weight:600; font-size:12px; color:var(--text-3); }
+
+  /* ===== CTA ===== */
+  .cta-bar{
+    position:absolute; left:0; right:0; bottom:0; z-index:25;
+    padding:18px 20px max(18px, env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(247,247,249,0), var(--bg) 34%);
+  }
+  .cta{
+    width:100%; border:none; border-radius:17px;
+    background:var(--accent); color:#fff;
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+    padding:16px 0; cursor:pointer; box-shadow:0 12px 28px var(--accent-glow);
+  }
+  .cta:active{ transform:scale(.98); }
+  .cta:disabled{ opacity:.45; box-shadow:none; cursor:default; }
+  .cta-o{
+    width:100%; margin-top:10px; border:1.5px solid var(--accent); border-radius:17px;
+    background:transparent; color:var(--accent);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:14.5px; padding:14px 0; cursor:pointer;
+  }
+
+  /* ===== Sheet ajout ===== */
+  .ov{ position:absolute; inset:0; z-index:40; background:rgba(10,10,15,.4); opacity:0; pointer-events:none; transition:opacity .25s ease; }
+  .ov.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface); border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    max-height:80%; display:flex; flex-direction:column;
+    padding:0 20px max(18px, env(safe-area-inset-bottom));
+  }
+  .sheet.open{ transform:translateY(0); }
+  .grab{ width:40px; height:5px; border-radius:9px; background:var(--border); margin:10px auto 14px; flex-shrink:0; }
+  .sh-t{ font-family:'Outfit',sans-serif; font-weight:700; font-size:18px; color:var(--text-1); margin-bottom:12px; }
+  .sh-list{ overflow-y:auto; }
+  .pr{ display:flex; align-items:center; gap:12px; padding:12px 0; cursor:pointer; }
+  .pr + .pr{ border-top:1px solid var(--field); }
+  .pr .ic{ width:40px; height:40px; border-radius:13px; background:var(--field); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+  .pr .n{ font-weight:700; font-size:13.5px; color:var(--text-1); }
+  .pr .s{ font-weight:500; font-size:11.5px; color:var(--text-3); margin-top:1px; }
+  .pr .info{ flex:1; min-width:0; }
+  .pr .chev{ color:var(--text-3); font-size:18px; }
+  .pr.off{ opacity:.55; }
+
+  .toast{
+    position:absolute; left:50%; bottom:150px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff; font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px; opacity:0; transition:all .25s ease;
+    z-index:60; pointer-events:none; max-width:88%; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  html.dark .cta-bar{ background:linear-gradient(180deg, rgba(15,15,21,0), #0F0F15 34%); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <button class="round" onclick="leave()" aria-label="Retour">←</button>
+    <button class="round" id="fav" onclick="toggleFav()" aria-label="Wishlist">🤍</button>
+  </div>
+
+  <div class="scroll">
+    <div class="hero" id="hero"><div class="badges" id="badges"></div></div>
+    <div class="body">
+      <div class="col" id="col"></div>
+      <div class="name" id="name"></div>
+      <div class="price-row"><div class="price" id="price"></div><div class="old" id="old"></div><div class="stock" id="stock"></div></div>
+
+      <div class="gain">
+        <div class="g-l">Vous gagnez, par vente</div>
+        <div class="g-v" id="gainV"></div>
+        <div class="g-s" id="gainS"></div>
+      </div>
+
+      <div id="flWrap" style="display:none">
+        <div class="sec">SAVEURS DISPONIBLES</div>
+        <div class="fl-row" id="flRow"></div>
+      </div>
+
+      <div class="sec">POINTS CLÉS À MENTIONNER</div>
+      <div class="card" id="pitch"></div>
+
+      <div class="sec">DESCRIPTION</div>
+      <div class="card"><div class="desc" id="desc"></div></div>
+
+      <div id="inWrap" style="display:none">
+        <div class="sec" style="display:flex;justify-content:space-between;align-items:center">DÉJÀ DANS VOS PRESCRIPTIONS <span class="lv-link" id="inSeeAll" onclick="inAll()">Tout voir ›</span></div>
+        <div class="card" id="inList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta" id="cta" onclick="openAdd()">Ajouter à une prescription</button>
+  </div>
+
+  <div class="ov" id="ov" onclick="closeAdd()"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sh-t">Ajouter à une prescription</div>
+    <div class="sh-list" id="shList"></div>
+    <button class="cta-o" onclick="newWith()">＋ Nouvelle prescription avec ce produit</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script src="listview.js"></script>
+<script src="store.js"></script>
+<script>
+  const S = window.SMB;
+  const params = new URLSearchParams(location.search);
+  const p = S.product(params.get("id")) || S.PRODUCTS[0];
+  let fav = false;
+
+  function leave(){
+    const from = params.get("from");
+    if(from === "home"){ S.go("04_home.html"); return; }
+    if(from === "wishlist"){ S.go("14_wishlist.html"); return; }
+    S.go("05_catalogue.html");
+  }
+
+  function render(){
+    document.getElementById("hero").style.backgroundImage = "url('" + p.img + "')";
+    let b = "";
+    if(p.oldPrice){ b += '<div class="bdg promo">PROMO</div>'; }
+    else if(p.isNew){ b += '<div class="bdg">NOUVEAU</div>'; }
+    if(!p.stock){ b += '<div class="bdg oos">RUPTURE</div>'; }
+    document.getElementById("badges").innerHTML = b;
+    document.getElementById("col").textContent = (p.col + (p.size ? " · " + p.size : "")).toUpperCase();
+    if(p.fl && p.fl.length){
+      document.getElementById("flWrap").style.display = "block";
+      document.getElementById("flRow").innerHTML = p.fl.map(function(k){
+        const f = S.FLAVORS[k];
+        return '<div class="fl"><div class="im" style="background-image:url(\'' + f.img + '\')"></div>' + f.nm + '</div>';
+      }).join("");
+    }
+    document.getElementById("name").textContent = p.name;
+    document.getElementById("price").textContent = S.fmt(p.price);
+    document.getElementById("old").textContent = p.oldPrice ? S.fmt(p.oldPrice) : "";
+    const st = document.getElementById("stock");
+    st.textContent = p.stock ? "● En stock" : "● En rupture";
+    st.className = "stock " + (p.stock ? "ok" : "ko");
+
+    const r = S.rate(p);
+    let origin = "taux standard du programme";
+    if(p.rate){ origin = "commission bonifiée sur ce produit"; }
+    else if(S.RULES.collectionRates[p.col]){ origin = "taux de la collection " + p.col; }
+    document.getElementById("gainV").innerHTML = S.fmt(S.commission(p)) + ' <small>· ' + r + ' %</small>';
+    document.getElementById("gainS").textContent =
+      r + " % du prix HT payé par votre client après sa remise de " + S.RULES.clientDiscount + " % (" + origin + ").";
+
+    document.getElementById("pitch").innerHTML = p.pitch.map(function(t){
+      return '<div class="pitch"><div class="ck">✓</div><div>' + t + '</div></div>';
+    }).join("") + '<div class="from">Argumentaire fourni par la marque</div>';
+    document.getElementById("desc").textContent = p.desc;
+
+    const ins = S.all().filter(function(x){ return x.items.some(function(it){ return it.id === p.id; }); });
+    document.getElementById("inWrap").style.display = ins.length ? "block" : "none";
+    const inRow = function(x){
+      const q = x.items.filter(function(it){ return it.id === p.id; })[0].qt;
+      return '<div class="in-presc" onclick="S.go(\'15_builder.html?id=' + x.id + '\')"><div class="n">' + x.name + '</div><div class="q">× ' + q + ' ›</div></div>';
+    };
+    window.inAll = function(){ window.SMBList.open({ title:"Prescriptions avec ce produit", subtitle:p.name + " · " + ins.length + " prescription" + (ins.length > 1 ? "s" : ""), html:ins.map(inRow).join("") }); };
+    document.getElementById("inList").innerHTML = ins.slice(0, 3).map(inRow).join("")
+      + window.SMBList.more(ins.length - 3, "autre" + (ins.length - 3 > 1 ? "s" : "") + " · Tout voir", "inAll()");
+    document.getElementById("inSeeAll").style.display = ins.length ? "inline" : "none";
+
+    const cta = document.getElementById("cta");
+    cta.disabled = !p.stock;
+    cta.textContent = p.stock ? "Ajouter à une prescription" : "Indisponible pour le moment";
+  }
+
+  function toggleFav(){
+    fav = !fav;
+    document.getElementById("fav").textContent = fav ? "❤️" : "🤍";
+    toast(fav ? "Ajouté à la wishlist ❤️" : "Retiré de la wishlist");
+  }
+
+  function openAdd(){
+    const list = S.all().sort(function(a, b){ return (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1); });
+    document.getElementById("shList").innerHTML = list.map(function(x){
+      const n = x.items.reduce(function(a, b){ return a + b.qt; }, 0);
+      const inIt = x.items.some(function(it){ return it.id === p.id; });
+      return '<div class="pr' + (x.status === "active" ? '' : ' off') + '" onclick="addTo(\'' + x.id + '\')">'
+        + '<div class="ic">📋</div><div class="info"><div class="n">' + x.name + '</div>'
+        + '<div class="s">' + n + ' produit' + (n > 1 ? 's' : '') + (x.status === "active" ? '' : ' · désactivée') + (inIt ? ' · déjà inclus' : '') + '</div></div>'
+        + '<div class="chev">＋</div></div>';
+    }).join("");
+    document.getElementById("ov").classList.add("open");
+    document.getElementById("sheet").classList.add("open");
+  }
+  function closeAdd(){
+    document.getElementById("ov").classList.remove("open");
+    document.getElementById("sheet").classList.remove("open");
+  }
+  function addTo(id){
+    const before = S.get(id).items.some(function(it){ return it.id === p.id; });
+    const x = S.addItem(id, p.id);
+    closeAdd();
+    render();
+    toast(before ? "Quantité augmentée dans « " + x.name + " » ✓" : "Ajouté à « " + x.name + " » ✓");
+  }
+  function newWith(){ S.go("15_builder.html?add=" + p.id + "&from=catalogue"); }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1700);
+  }
+
+  render();
+</script>
+</body>
+</html>

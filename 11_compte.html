@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Mon compte — NM Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F9;
+    --surface:#FFFFFF;
+    --field:#F4F4F6;
+    --text-1:#0E0E12;
+    --text-2:#55555E;
+    --text-3:#9B9BA4;
+    --border:#ECECEF;
+    --accent:#0093E5;
+    --accent-soft:#E6F4FD;
+    --accent-glow:rgba(0,147,229,.32);
+    --success:#1DB954;
+    --success-soft:#E9F9EF;
+    --danger:#E5484D;
+    --danger-soft:#FDEBEC;
+    --gold:#B8860B;
+    --gold-soft:#FFF6DE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{ height:100%; }
+  body{
+    background:#E4E4E9;
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:430px; height:100dvh;
+    background:var(--bg);
+    position:relative; overflow:hidden;
+  }
+  @media (min-width:500px){
+    body{ padding:24px; }
+    .app{
+      height:calc(100dvh - 48px); max-height:900px;
+      border-radius:36px;
+      box-shadow:0 30px 70px rgba(0,0,0,.3);
+    }
+  }
+
+  .header{
+    position:absolute; top:0; left:0; right:0; z-index:20;
+    background:var(--bg);
+    padding:max(34px, calc(env(safe-area-inset-top) + 16px)) 20px 12px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .back-btn{
+    width:42px; height:42px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text-1);
+  }
+  .h-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:20px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+
+  .scroll{
+    position:absolute; top:0; bottom:0; left:0; right:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(max(34px, calc(env(safe-area-inset-top) + 16px)) + 66px) 20px 40px;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  /* ===== Profil ===== */
+  .profile{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:22px; padding:18px; margin-bottom:12px;
+  }
+  .pf-top{ display:flex; align-items:center; gap:13px; }
+  .avatar{
+    width:60px; height:60px; border-radius:20px; flex-shrink:0;
+    background:linear-gradient(135deg,#FFD6A5,#FDFFB6);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; border:2px solid #fff;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+  }
+  .pf-name{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:18px;
+    color:var(--text-1); letter-spacing:-.02em;
+  }
+  .pf-mail{ font-weight:500; font-size:12px; color:var(--text-3); margin-top:2px; }
+  .pf-edit{
+    width:38px; height:38px; border-radius:12px; flex-shrink:0;
+    background:var(--field); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  /* Gamification strip */
+  .gami{
+    margin-top:15px; padding-top:15px; border-top:1px solid var(--field);
+    cursor:pointer;
+  }
+  .g-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
+  .g-level{
+    display:inline-flex; align-items:center; gap:6px;
+    font-weight:700; font-size:12px; color:var(--gold);
+    background:var(--gold-soft); border-radius:999px; padding:5px 12px;
+  }
+  .g-next{ font-weight:600; font-size:11px; color:var(--text-3); }
+  .g-bar{
+    height:8px; border-radius:5px; background:var(--field); overflow:hidden;
+  }
+  .g-fill{
+    height:100%; width:70%; border-radius:5px;
+    background:linear-gradient(90deg,#F5C13D,#E8A317);
+  }
+
+  /* ===== Sections ===== */
+  .sec-label{
+    font-weight:700; font-size:11.5px; color:var(--text-3);
+    letter-spacing:.07em; margin:18px 4px 8px;
+  }
+  .group{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:2px 15px;
+  }
+  .row{
+    display:flex; align-items:center; gap:12px;
+    padding:14px 0; cursor:pointer;
+  }
+  .row + .row{ border-top:1px solid var(--field); }
+  .r-ic{
+    width:36px; height:36px; border-radius:12px; flex-shrink:0;
+    background:var(--field);
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .r-label{ flex:1; font-weight:600; font-size:14px; color:var(--text-1); min-width:0; }
+  .r-sub{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .r-val{ font-weight:500; font-size:12.5px; color:var(--text-3); flex-shrink:0; }
+  .chev{ color:var(--text-3); font-size:16px; flex-shrink:0; }
+  .badge{
+    font-weight:700; font-size:10.5px; letter-spacing:.04em;
+    border-radius:7px; padding:4px 9px; flex-shrink:0;
+  }
+  .badge.ok{ background:var(--success-soft); color:var(--success); }
+  .row.danger .r-label{ color:var(--danger); }
+  .row.danger .r-ic{ background:var(--danger-soft); }
+
+  /* Toggle */
+  .toggle{
+    width:46px; height:27px; border-radius:15px; flex-shrink:0;
+    background:var(--border); position:relative; cursor:pointer;
+    transition:background .2s ease;
+  }
+  .toggle::after{
+    content:''; position:absolute; top:3px; left:3px;
+    width:21px; height:21px; border-radius:50%;
+    background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.2);
+    transition:left .2s ease;
+  }
+  .toggle.on{ background:var(--accent); }
+  .toggle.on::after{ left:22px; }
+
+  /* ===== Sheets ===== */
+  .sheet-overlay{
+    position:absolute; top:0; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(10,10,14,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:45;
+    background:var(--surface);
+    border-radius:26px 26px 0 0;
+    transform:translateY(105%); transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    max-height:86%;
+    display:flex; flex-direction:column;
+  }
+  .sheet.open{ transform:translateY(0); }
+  .sheet-grab{
+    width:40px; height:4.5px; border-radius:3px;
+    background:var(--border); margin:10px auto 4px; flex-shrink:0;
+  }
+  .sheet-scroll{
+    overflow-y:auto; padding:8px 22px max(24px, env(safe-area-inset-bottom));
+  }
+  .sheet-scroll::-webkit-scrollbar{ display:none; }
+  .sheet-title{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:18px;
+    color:var(--text-1); margin-bottom:16px;
+  }
+  .n-row{
+    display:flex; align-items:center; gap:12px; padding:13px 0;
+  }
+  .n-row + .n-row{ border-top:1px solid var(--field); }
+  .n-info{ flex:1; }
+  .n-label{ font-weight:600; font-size:14px; color:var(--text-1); }
+  .n-sub{ font-weight:500; font-size:11px; color:var(--text-3); margin-top:1px; }
+  .lang-opt{
+    display:flex; align-items:center; gap:12px;
+    padding:13px 12px; border:1.5px solid var(--border);
+    border-radius:14px; margin-bottom:8px; cursor:pointer;
+    font-weight:600; font-size:14px; color:var(--text-1);
+  }
+  .lang-opt.sel{ border-color:var(--accent); background:var(--accent-soft); }
+  .lang-opt .radio{
+    width:19px; height:19px; border-radius:50%;
+    border:2px solid var(--border); margin-left:auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .lang-opt.sel .radio{ border-color:var(--accent); }
+  .lang-opt.sel .radio::after{
+    content:''; width:9px; height:9px; border-radius:50%; background:var(--accent);
+  }
+
+  /* Gamification sheet */
+  .gs-level{
+    text-align:center; padding:6px 0 16px;
+  }
+  .gs-medal{ font-size:44px; margin-bottom:8px; }
+  .gs-name{
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:20px; color:var(--text-1);
+  }
+  .gs-pts{ font-weight:600; font-size:12.5px; color:var(--text-3); margin-top:3px; }
+  .gs-bar{
+    height:9px; border-radius:6px; background:var(--field); overflow:hidden; margin:14px 0 6px;
+  }
+  .gs-fill{
+    height:100%; width:70%; border-radius:6px;
+    background:linear-gradient(90deg,#F5C13D,#E8A317);
+  }
+  .gs-next{ font-weight:500; font-size:11.5px; color:var(--text-3); text-align:center; margin-bottom:14px; }
+  .f-sec{
+    font-weight:700; font-size:12px; color:var(--text-3);
+    letter-spacing:.06em; margin:4px 0 10px;
+  }
+  .badges-grid{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px;
+  }
+  .bdg{
+    background:var(--field); border-radius:15px;
+    padding:13px 8px; text-align:center;
+  }
+  .bdg .b-ic{ font-size:24px; margin-bottom:5px; }
+  .bdg .b-nm{ font-weight:600; font-size:11px; color:var(--text-1); line-height:1.3; }
+  .bdg.locked{ opacity:.4; }
+  .bdg.locked .b-ic{ filter:grayscale(1); }
+
+  .toast{
+    position:absolute; left:50%; bottom:40px; transform:translateX(-50%) translateY(16px);
+    background:var(--text-1); color:#fff;
+    font-weight:600; font-size:12.5px;
+    padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s ease; z-index:60; pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="touch-fixes.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F0F15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NM Squad">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>html,body{overscroll-behavior:none}</style>
+<script src="pwa.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <button class="back-btn" onclick="goScreen('home')">←</button>
+    <div class="h-title">Mon compte</div>
+  </div>
+
+  <div class="scroll">
+
+    <!-- Profil + gamification -->
+    <div class="profile">
+      <div class="pf-top">
+        <div class="avatar">👩🏻</div>
+        <div style="flex:1;min-width:0">
+          <div class="pf-name">Marie Durand</div>
+          <div class="pf-mail">marie.durand@gmail.com</div>
+        </div>
+        <button class="pf-edit" onclick="toast('Édition du profil — à venir')">✏️</button>
+      </div>
+      <div class="gami" onclick="openSheet('gamiSheet')">
+        <div class="g-row">
+          <div class="g-level">⭐ Niveau Élite</div>
+          <div class="g-next">840 / 1 200 pts → Légende</div>
+        </div>
+        <div class="g-bar"><div class="g-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Profil -->
+    <div class="sec-label">PROFIL</div>
+    <div class="group">
+      <div class="row" onclick="toast('Infos personnelles — à venir')">
+        <div class="r-ic">👤</div>
+        <div class="r-label">Infos personnelles</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="toast('Réseaux sociaux — à venir')">
+        <div class="r-ic">📱</div>
+        <div class="r-label">Réseaux sociaux
+          <div class="r-sub">Instagram · @marie.fit</div>
+        </div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <!-- Paiement -->
+    <div class="sec-label">PAIEMENT</div>
+    <div class="group">
+      <div class="row" onclick="toast('Formulaire infos de paiement — à venir')">
+        <div class="r-ic">🏦</div>
+        <div class="r-label">Infos de paiement
+          <div class="r-sub">Virement SEPA · IBAN •••• 4482</div>
+        </div>
+        <div class="badge ok">COMPLÈTES ✓</div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <!-- Préférences -->
+    <div class="sec-label">PRÉFÉRENCES</div>
+    <div class="group">
+      <div class="row" onclick="openSheet('notifSheet')">
+        <div class="r-ic">🔔</div>
+        <div class="r-label">Notifications</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="openSheet('langSheet')">
+        <div class="r-ic">🌐</div>
+        <div class="r-label">Langue</div>
+        <div class="r-val" id="langVal">Français</div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="sec-label">SÉCURITÉ</div>
+    <div class="group">
+      <div class="row" onclick="toast('Changement de mot de passe — à venir')">
+        <div class="r-ic">🔑</div>
+        <div class="r-label">Mot de passe</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" style="cursor:default">
+        <div class="r-ic">🛡️</div>
+        <div class="r-label">Double authentification
+          <div class="r-sub">Code de vérification par SMS</div>
+        </div>
+        <div class="toggle on" id="tfaToggle" onclick="toggle2FA(event)"></div>
+      </div>
+    </div>
+
+    <!-- Aide -->
+    <div class="sec-label">AIDE & SUPPORT</div>
+    <div class="group">
+      <div class="row" onclick="toast('FAQ — à venir')">
+        <div class="r-ic">❓</div>
+        <div class="r-label">Questions fréquentes</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="goScreen('chat')">
+        <div class="r-ic">💬</div>
+        <div class="r-label">Contacter la marque</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="row" onclick="toast('Support plateforme — à venir')">
+        <div class="r-ic">🛟</div>
+        <div class="r-label">Contacter le support</div>
+        <div class="chev">›</div>
+      </div>
+    </div>
+
+    <!-- Déconnexion -->
+    <div class="sec-label"></div>
+    <div class="group">
+      <div class="row danger" onclick="toast('Déconnexion — à venir')">
+        <div class="r-ic">🚪</div>
+        <div class="r-label">Se déconnecter</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Overlay -->
+  <div class="sheet-overlay" id="overlay" onclick="closeAll()"></div>
+
+  <!-- Notifications -->
+  <div class="sheet" id="notifSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title">Notifications</div>
+      <div class="n-row">
+        <div class="n-info">
+          <div class="n-label">Ventes</div>
+          <div class="n-sub">Chaque nouvelle vente attribuée</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="n-row">
+        <div class="n-info">
+          <div class="n-label">Paiements</div>
+          <div class="n-sub">Paiement disponible et paiement effectué</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="n-row">
+        <div class="n-info">
+          <div class="n-label">Bonus & challenges</div>
+          <div class="n-sub">Nouveaux challenges et récompenses</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="n-row">
+        <div class="n-info">
+          <div class="n-label">Nouveaux produits</div>
+          <div class="n-sub">Ajouts au catalogue de la marque</div>
+        </div>
+        <div class="toggle" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="n-row">
+        <div class="n-info">
+          <div class="n-label">Messages de la marque</div>
+          <div class="n-sub">Nouveaux messages dans le chat</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Langue -->
+  <div class="sheet" id="langSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-title">Langue</div>
+      <div class="lang-opt sel" onclick="setLang(this, 'Français')">🇫🇷 Français <div class="radio"></div></div>
+      <div class="lang-opt" onclick="setLang(this, 'English')">🇬🇧 English <div class="radio"></div></div>
+      <div class="lang-opt" onclick="setLang(this, 'Español')">🇪🇸 Español <div class="radio"></div></div>
+    </div>
+  </div>
+
+  <!-- Gamification -->
+  <div class="sheet" id="gamiSheet">
+    <div class="sheet-grab"></div>
+    <div class="sheet-scroll">
+      <div class="gs-level">
+        <div class="gs-medal">🥇</div>
+        <div class="gs-name">Niveau Élite</div>
+        <div class="gs-pts">840 points</div>
+        <div class="gs-bar"><div class="gs-fill"></div></div>
+        <div class="gs-next">Plus que 360 pts pour atteindre le niveau Platine</div>
+      </div>
+      <div class="f-sec">MES BADGES</div>
+      <div class="badges-grid">
+        <div class="bdg"><div class="b-ic">🚀</div><div class="b-nm">Première vente</div></div>
+        <div class="bdg"><div class="b-ic">🔥</div><div class="b-nm">10 ventes en un mois</div></div>
+        <div class="bdg"><div class="b-ic">👥</div><div class="b-nm">50 clients</div></div>
+        <div class="bdg"><div class="b-ic">🏆</div><div class="b-nm">Challenge gagné</div></div>
+        <div class="bdg locked"><div class="b-ic">💎</div><div class="b-nm">100 ventes</div></div>
+        <div class="bdg locked"><div class="b-ic">👑</div><div class="b-nm">Top prescripteur</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+<script>
+  /* ===== Navigation inter-ecrans (prototype) ===== */
+  const SCREENS = {
+    welcome:"auth.html?view=welcome", signup:"auth.html?view=signup1", login:"auth.html?view=login",
+    home:"04_home.html", catalogue:"05_catalogue.html", prescriptions:"06_prescriptions.html",
+    stats:"07_stats.html", clients:"08_clients_v2.html", paiements:"09_paiements_v2.html",
+    codepromo:"10_codepromo.html", compte:"11_compte.html", notifications:"12_notifications.html",
+    chat:"13_chat.html", wishlist:"14_wishlist.html"
+  };
+  function goScreen(k){
+    const u = SCREENS[k];
+    if(!u){ return; }
+    try{
+      if(window.top !== window.self){ window.top.postMessage({ goUrl: u }, "*"); return; }
+    }catch(e){}
+    window.location.href = u;
+  }
+
+  function openSheet(id){
+    document.getElementById("overlay").classList.add("open");
+    document.getElementById(id).classList.add("open");
+  }
+  function closeAll(){
+    document.getElementById("overlay").classList.remove("open");
+    ["notifSheet","langSheet","gamiSheet"].forEach(function(id){
+      document.getElementById(id).classList.remove("open");
+    });
+  }
+  function setLang(el, name){
+    document.querySelectorAll(".lang-opt").forEach(function(o){ o.classList.remove("sel"); });
+    el.classList.add("sel");
+    document.getElementById("langVal").textContent = name;
+    setTimeout(closeAll, 250);
+    toast("Langue : " + name);
+  }
+  function toggle2FA(ev){
+    const t = document.getElementById("tfaToggle");
+    t.classList.toggle("on");
+    toast(t.classList.contains("on") ? "Double authentification activée ✓" : "Double authentification désactivée");
+  }
+
+  let toastTimer = null;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,153 @@
+/* ===== MODE SOMBRE — MyBrand prototype =====
+   Activé via la classe .dark sur <html>. Le mode clair (validé) reste la base. */
+
+html.dark{
+  /* Palette principale */
+  --bg:#0F0F15;
+  --surface:#1A1A23;
+  --field:#242430;
+  --text-1:#F2F2F7;
+  --text-2:#B6B6C4;
+  --text-3:#7C7C90;
+  --border:#2B2B3A;
+
+  /* Accent (identique — identité de marque) */
+  --accent:#0093E5;
+  --accent-soft:#0E2A3F;
+  --accent-glow:rgba(0,147,229,.45);
+
+  /* Sémantiques */
+  --success:#2EC96A;
+  --success-soft:#12291B;
+  --warn:#E8A93D;
+  --warn-soft:#2E2412;
+  --danger:#F0555A;
+  --danger-soft:#331418;
+  --gold:#E8C15A;
+  --gold-soft:#2E2712;
+  --info-soft:#14213A;
+  --hl:#4A3F12;
+}
+
+/* ===== Fond de page ===== */
+html.dark body{ background:#08080C; }
+
+/* ===== Barres et navigation ===== */
+html.dark .tabbar{
+  background:rgba(18,18,26,.94);
+  border-top-color:var(--border);
+}
+html.dark .topbar{
+  background:linear-gradient(180deg, #0F0F15 82%, rgba(15,15,21,0));
+}
+html.dark .cta-bar{
+  background:linear-gradient(180deg, rgba(15,15,21,0), #0F0F15 34%);
+}
+
+/* ===== Toast (inversé pour rester lisible) ===== */
+html.dark .toast{
+  background:#F2F2F7;
+  color:#0E0E12;
+}
+
+/* ===== Segmented controls (l'actif était blanc) ===== */
+html.dark .seg-btn.active{
+  background:#32323F;
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
+/* ===== Chips actives (étaient noires sur clair) ===== */
+html.dark .chip.active,
+html.dark .top-chip.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+
+/* ===== Carte challenge (était noire sur clair) ===== */
+html.dark .challenge{
+  background:#12121A;
+  border:1px solid var(--border);
+}
+
+/* ===== Champs de saisie (le focus passait en blanc) ===== */
+html.dark .input-wrap:focus-within,
+html.dark .note-box:focus,
+html.dark .motif-box:focus,
+html.dark .d-field input:focus{
+  background:var(--surface);
+}
+
+/* ===== Checkbox / toggles / radios ===== */
+html.dark .checkbox{ background:var(--surface); border-color:var(--border); }
+html.dark .check{ background:var(--surface); border-color:var(--border); }
+html.dark .toggle{ background:#3A3A4C; }
+html.dark .toggle.on{ background:var(--accent); }
+html.dark .sale-opt .radio,
+html.dark .lang-opt .radio{ border-color:#4A4A5E; }
+
+/* ===== Boutons SSO ===== */
+html.dark .sso-apple{ background:#F2F2F7; color:#0E0E12; }
+html.dark .sso-google{ background:var(--surface); color:var(--text-1); border-color:var(--border); }
+
+/* ===== Boutons spéciaux ===== */
+html.dark .btn-qr{ background:#32323F; color:#fff; }
+html.dark .f-reset{ background:var(--field); color:var(--text-1); }
+html.dark .home-btn{ background:var(--field); color:var(--text-1); }
+html.dark .cta:disabled{ background:#3A3A4C; color:#8A8A9E; }
+html.dark .pf-edit,
+html.dark .attach-btn{ background:var(--field); }
+
+/* ===== Badges à couleurs codées en dur ===== */
+html.dark .badge.conv{ background:var(--info-soft); color:#6EA8FF; }
+html.dark .lvl{ background:var(--gold-soft); color:var(--gold); }
+html.dark .g-level{ background:var(--gold-soft); color:var(--gold); }
+
+/* ===== Podium des tops (stats) ===== */
+html.dark .rank{ background:var(--field); color:var(--text-2); }
+html.dark .rank.r1{ background:#2E2712; color:#E8C15A; }
+html.dark .rank.r2{ background:#292933; color:#ABABBC; }
+html.dark .rank.r3{ background:#2B1F16; color:#D08A54; }
+
+/* ===== Notifications non lues ===== */
+html.dark .notif.unread{
+  background:#1E1C30;
+  border-color:#3A3560;
+}
+
+/* ===== Catalogue : rupture de stock ===== */
+html.dark .p-oos{ background:rgba(10,10,16,.68); }
+html.dark .p-oos span{
+  background:var(--surface);
+  border-color:var(--border);
+  color:var(--text-1);
+}
+
+/* ===== Miniatures empilées (prescriptions) ===== */
+html.dark .thumb{ border-color:var(--surface); }
+html.dark .thumb.more{ background:var(--field); color:var(--text-2); }
+
+/* ===== Chat ===== */
+html.dark .bubble.hl{ background:var(--hl); color:#fff; outline-color:#C9A227; }
+html.dark .msg.me .bubble.hl{ background:var(--hl); color:#fff; }
+
+/* ===== Avatar profil (anneau blanc) ===== */
+html.dark .avatar{ border-color:var(--surface); }
+html.dark .sh-avatar{ border-color:var(--surface); }
+
+/* ===== Splash (fond blanc codé en dur dans auth) ===== */
+html.dark #splash{ background:#0F0F15; }
+html.dark .splash-inner{ background:transparent; }
+
+/* ===== Header gradients divers ===== */
+html.dark .header{ background:var(--bg); }
+
+/* ===== Provider card (signup) ===== */
+html.dark .provider-ic{ background:var(--surface); border-color:var(--border); }
+
+/* ===== Coupon : encoches suivent le fond ===== */
+/* (déjà en var(--bg) — aucune règle nécessaire) */
+
+/* ===== Scrollbars discrètes ===== */
+html.dark ::-webkit-scrollbar{ width:0; height:0; }
