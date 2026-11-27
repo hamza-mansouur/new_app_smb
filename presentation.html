@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
@@ -91,10 +91,6 @@
   </div>
 
   <div class="side-panel">
-    <button class="pill-btn" id="langBtn" onclick="toggleLang()">
-      <span class="ic">🌐</span>
-      <span id="langLabel">EN</span>
-    </button>
     <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">
       <span class="ic" id="themeIcon">☀️</span>
       <span id="themeLabel">LIGHT</span>
@@ -130,9 +126,9 @@
     { url:"14_wishlist.html", en:"Wishlist", fr:"Wishlist" }
   ];
   let idx = 0;
-  let lang = "fr";
+  let lang = "en";
   let theme = "dark";
-  try{ lang = localStorage.getItem("proto_lang") || "fr"; }catch(e){}
+  try{ lang = localStorage.getItem("proto_lang") || "en"; }catch(e){}
   try{ theme = localStorage.getItem("nm_theme") || "dark"; }catch(e){}
   const frame = document.getElementById("frame");
 
@@ -142,7 +138,7 @@
     document.getElementById("stepCount").textContent = (idx + 1) + " / " + screens.length;
     document.getElementById("prevBtn").disabled = idx === 0;
     document.getElementById("nextBtn").disabled = idx === screens.length - 1;
-    document.getElementById("langLabel").textContent = lang.toUpperCase();
+    
     document.getElementById("themeIcon").textContent = theme === "light" ? "☀️" : "🌙";
     document.getElementById("themeLabel").textContent = theme.toUpperCase();
   }

@@ -469,6 +469,266 @@
     "Offre Spéciale Juin":"June Special Offer"
   };
 
+  /* ===== Compléments (app en anglais uniquement) ===== */
+  var EXTRA = {
+    /* Auth / welcome */
+    "Compte créé !":"Account created!",
+    "Déjà inscrit ?":"Already a member?",
+    "L'écran d'accueil est en cours de design — il arrivera dans la prochaine version du prototype.":"The home screen is being designed and will come in the next version of the prototype.",
+    "Rejoignez la":"Join the",
+    "Votre recommandation en plus.":"Your recommendation, rewarded.",
+    "30 ans d'expertise Nutrimuscle.":"30 years of Nutrimuscle expertise.",
+    "↺ Recommencer le parcours":"↺ Restart the flow",
+    "Prescrivez ce que vous recommandez déjà":"Prescribe what you already recommend",
+    "Composez un panier Nutrimuscle pour vos clients et partagez-le en un seul lien.":"Build a Nutrimuscle cart for your clients and share it with a single link.",
+    "Gagnez sur chaque vente":"Earn on every sale",
+    "Touchez 8% de commission sur chaque produit prescrit, sans effort supplémentaire.":"Earn 8% commission on every prescribed product, with no extra effort.",
+    "Suivez vos résultats en temps réel":"Track your results in real time",
+    "Vos ventes, vos clics et vos gains, clairs et transparents à chaque instant.":"Your sales, clicks and earnings, clear and transparent at all times.",
+    "Soyez payé quand vous voulez":"Get paid whenever you want",
+    "Demandez votre paiement en un geste et développez votre communauté de clients.":"Request your payout in one tap and grow your client community.",
+
+    /* Home / stats */
+    "Les plus prescrits":"Most prescribed",
+    "Récompense : bonus de $150 + un Pack Hyrox offert":"Reward: $150 bonus + a free Hyrox Pack",
+    "💰 8 à 12 % sur les ventes HT":"💰 8 to 12% on pre-tax sales",
+    "Détail du challenge":"Challenge details",
+    "Évolution des gains":"Earnings trend",
+    "Code performance":"Code performance",
+    "Utilisations du code":"Code uses",
+
+    /* Collections */
+    "Articulations":"Joints",
+    "Énergie & endurance":"Energy & endurance",
+    "Santé & équilibre":"Health & balance",
+    "Sommeil & stress":"Sleep & stress",
+
+    /* Produits */
+    "Bêta-Alanine Carnosyn®":"Beta-Alanine Carnosyn®",
+    "Collagène Peptides Peptan®":"Peptan® Collagen Peptides",
+    "Isolat de Caséine Micellaire Native":"Native Micellar Casein Isolate",
+    "Citrate de Magnésium":"Magnesium Citrate",
+    "Collagène 2 (Colartix®)":"Collagen 2 (Colartix®)",
+    "Crème de riz":"Cream of Rice",
+    "Pack Sport de combat":"Combat Sports Pack",
+    "PeptoPro® Hydrolysat de Caséine":"PeptoPro® Casein Hydrolysate",
+    "Pack Sommeil & Récupération":"Sleep & Recovery Pack",
+    "Vitamine C Quali®-C":"Vitamin C Quali®-C",
+    "Multivitamines Max":"Multivitamins Max",
+    "120 gélules":"120 capsules","60 gélules":"60 capsules","30 gélules":"30 capsules",
+    "Fraise":"Strawberry","Vanille":"Vanilla","Chocolat cookie":"Cookie chocolate",
+    "Caramel salé pécan":"Salted caramel pecan","Nature":"Unflavored","Pêche hibiscus":"Peach hibiscus",
+    "Pastèque":"Watermelon","Citron":"Lemon","Fruits des bois":"Wild berries",
+    "Pêche passion":"Peach passion fruit","Myrtille":"Blueberry",
+
+    /* Descriptions produits */
+    "100 % isolat de whey native, issue du lait frais et microfiltrée à froid. La référence Nutrimuscle pour la sèche, la définition et la récupération.":"100% native whey isolate, made from fresh milk and cold microfiltered. Nutrimuscle’s go-to for cutting, definition and recovery.",
+    "Le mélange 50 % whey native et 50 % caséine micellaire : une diffusion rapide puis prolongée des acides aminés. La protéine polyvalente du quotidien.":"A 50% native whey and 50% micellar casein blend: fast then sustained amino acid release. The everyday all-round protein.",
+    "Une protéine à diffusion lente, pionnière chez Nutrimuscle, pour nourrir le muscle pendant la nuit.":"A slow-release protein, a Nutrimuscle pioneer, to feed muscles through the night.",
+    "Un hydrolysat de caséine breveté, assimilé très rapidement, pour les sportifs d'endurance et les efforts longs.":"A patented casein hydrolysate, absorbed very quickly, for endurance athletes and long efforts.",
+    "Des peptides de collagène Peptan® pour soutenir les tendons, les articulations et la peau des sportifs.":"Peptan® collagen peptides to support athletes’ tendons, joints and skin.",
+    "Un collagène de type 2 associé à l'acide hyaluronique, spécifique au cartilage.":"Type 2 collagen combined with hyaluronic acid, specific to cartilage.",
+    "Une boisson claire et rafraîchissante au collagène et au kombucha, à boire tout au long de la journée.":"A clear, refreshing collagen and kombucha drink to sip throughout the day.",
+    "Des acides aminés branchés au ratio 4.1.1, riche en leucine, pour la récupération musculaire.":"Branched-chain amino acids in a 4.1.1 ratio, rich in leucine, for muscle recovery.",
+    "La bêta-alanine brevetée Carnosyn® pour repousser la fatigue sur les efforts intenses et répétés.":"Patented Carnosyn® beta-alanine to push back fatigue during intense, repeated efforts.",
+    "Un mélange d'électrolytes pour s'hydrater pendant les séances longues et par forte chaleur.":"An electrolyte blend to stay hydrated during long sessions and in hot weather.",
+    "La taurine en gélules, pour l'endurance et la concentration à l'entraînement.":"Taurine capsules for endurance and focus during training.",
+    "Un complexe complet de vitamines et minéraux dosé pour les besoins accrus des sportifs.":"A complete vitamin and mineral complex dosed for athletes’ higher needs.",
+    "Un magnésium bien toléré pour réduire la fatigue et soutenir la fonction musculaire.":"A well-tolerated magnesium to reduce fatigue and support muscle function.",
+    "Une vitamine C de qualité Quali®-C, fabriquée en Europe, pour l'immunité.":"Quali®-C grade vitamin C, made in Europe, for immunity.",
+    "Un zinc hautement assimilable, pour l'immunité et la récupération.":"Highly absorbable zinc for immunity and recovery.",
+    "Un peptide de lait breveté pour mieux gérer le stress et retrouver un sommeil de qualité.":"A patented milk peptide to better manage stress and get quality sleep back.",
+    "Un petit-déjeuner protéiné à base d'avoine, à préparer la veille au soir.":"An oat-based protein breakfast, prepared the night before.",
+    "Des glucides digestes à cuisson rapide, la base des repas autour de l'entraînement.":"Quick-cooking, easy-to-digest carbs, the base of meals around training.",
+    "Une barre protéinée croustillante, idéale en collation nomade.":"A crispy protein bar, ideal as an on-the-go snack.",
+    "La sélection Nutrimuscle pensée pour les exigences de l'Hyrox : énergie, endurance et récupération.":"The Nutrimuscle selection built for the demands of Hyrox: energy, endurance and recovery.",
+    "Force, puissance et explosivité : le pack des athlètes de force.":"Strength, power and explosiveness: the pack for strength athletes.",
+    "Le pack inspiré de la routine des combattants Nutrimuscle, pour l'explosivité et la récupération.":"The pack inspired by Nutrimuscle fighters’ routine, for explosiveness and recovery.",
+    "Collagène, acides aminés et soutien articulaire pour les sportifs qui sollicitent leurs articulations.":"Collagen, amino acids and joint support for athletes who put their joints to work.",
+    "Lactium®, magnésium et caséine : tout pour bien dormir et mieux récupérer.":"Lactium®, magnesium and casein: everything to sleep well and recover better.",
+
+    /* Arguments produits */
+    "Jusqu'à 24 g de protéines par portion":"Up to 24 g of protein per serving",
+    "Renforcée en lactase pour une meilleure digestion":"Enriched with lactase for better digestion",
+    "Fabriquée en France, dans l'usine Nutrimuscle":"Made in France, in the Nutrimuscle factory",
+    "23 g de protéines par portion":"23 g of protein per serving",
+    "Double diffusion : rapide et prolongée":"Dual release: fast and sustained",
+    "Idéale en collation pour la satiété":"Ideal as a filling snack",
+    "Diffusion lente sur plusieurs heures":"Slow release over several hours",
+    "À prendre le soir, avant le coucher":"Take in the evening, before bed",
+    "Texture onctueuse":"Creamy texture",
+    "Assimilation ultra rapide":"Ultra-fast absorption",
+    "Pendant et après l'effort":"During and after exercise",
+    "Ingrédient breveté PeptoPro®":"Patented PeptoPro® ingredient",
+    "Collagène breveté Peptan®":"Patented Peptan® collagen",
+    "Pour tendons et articulations sollicités":"For hard-working tendons and joints",
+    "Cure de 1 mois minimum":"Minimum 1-month course",
+    "Cible le cartilage":"Targets cartilage",
+    "Complément du collagène Peptan®":"Complements Peptan® collagen",
+    "Faible dose quotidienne":"Low daily dose",
+    "Texture claire, pas lactée":"Clear texture, not milky",
+    "Collagène et kombucha":"Collagen and kombucha",
+    "Nouveauté de la gamme":"New in the range",
+    "Ratio 4.1.1 riche en leucine":"Leucine-rich 4.1.1 ratio",
+    "Autour de l'entraînement":"Around training",
+    "En gélules, sans arôme":"Capsules, unflavored",
+    "Ingrédient breveté Carnosyn®":"Patented Carnosyn® ingredient",
+    "Efforts intenses et répétés":"Intense, repeated efforts",
+    "En cure de plusieurs semaines":"Taken over several weeks",
+    "Sodium, potassium, magnésium":"Sodium, potassium, magnesium",
+    "Pendant l'effort":"During exercise",
+    "Sans sucre ajouté":"No added sugar",
+    "Avant l'entraînement":"Before training",
+    "Sans caféine":"Caffeine-free",
+    "Format gélules":"Capsule format",
+    "Dosages adaptés aux sportifs":"Doses tailored to athletes",
+    "Une prise par jour":"One serving a day",
+    "Formes hautement assimilables":"Highly absorbable forms",
+    "Forme citrate, bien tolérée":"Citrate form, well tolerated",
+    "Fatigue et crampes":"Fatigue and cramps",
+    "Le soir, au dîner":"In the evening, with dinner",
+    "Qualité Quali®-C":"Quali®-C quality",
+    "Immunité en période chargée":"Immunity during busy periods",
+    "En poudre, à doser":"Powder, to measure",
+    "Forme Ultimine™ assimilable":"Absorbable Ultimine™ form",
+    "Petit prix d'entrée":"Low entry price",
+    "Une gélule par jour":"One capsule a day",
+    "Ingrédient breveté Lactium®":"Patented Lactium® ingredient",
+    "Stress et endormissement":"Stress and falling asleep",
+    "Sans accoutumance":"Non-habit-forming",
+    "Prêt au réveil":"Ready when you wake up",
+    "Riche en protéines et en fibres":"High in protein and fiber",
+    "Avoine d'origine France":"French-grown oats",
+    "Glucides digestes":"Easy-to-digest carbs",
+    "Cuisson en 2 minutes":"Cooks in 2 minutes",
+    "Sans gluten":"Gluten-free",
+    "Croustillante":"Crispy",
+    "Collation nomade":"On-the-go snack",
+    "Faible en sucres":"Low in sugar",
+    "Soutien énergétique et musculaire":"Energy and muscle support",
+    "Pour les efforts intenses et répétés":"For intense, repeated efforts",
+    "Composé par les experts Nutrimuscle":"Put together by Nutrimuscle experts",
+    "Force et puissance":"Strength and power",
+    "Pré, intra et post training":"Pre, intra and post training",
+    "Pour haltérophiles et powerlifters":"For weightlifters and powerlifters",
+    "Explosivité et cardio":"Explosiveness and cardio",
+    "Récupération entre les rounds":"Recovery between rounds",
+    "Routine des athlètes NM":"NM athletes’ routine",
+    "Tendons et cartilage":"Tendons and cartilage",
+    "Cure complète":"Full course",
+    "Sports à impact":"Impact sports",
+    "Endormissement et qualité du sommeil":"Falling asleep and sleep quality",
+    "Récupération nocturne":"Overnight recovery",
+    "Routine du soir simple":"Simple evening routine",
+
+    /* Fiche produit */
+    "Argumentaire fourni par la marque":"Talking points provided by the brand",
+    "DÉJÀ DANS VOS PRESCRIPTIONS":"ALREADY IN YOUR PRESCRIPTIONS",
+    "POINTS CLÉS À MENTIONNER":"KEY POINTS TO MENTION",
+    "Vous gagnez, par vente":"You earn, per sale",
+    "＋ Nouvelle prescription avec ce produit":"＋ New prescription with this product",
+    "Prescriptions avec ce produit":"Prescriptions with this product",
+    "Rupture de stock":"Out of stock",
+    "Indisponible pour le moment":"Currently unavailable",
+    "Produit — NM Squad":"Product — NM Squad",
+
+    /* Prescriptions / builder */
+    "Modifier (nom, produits, message)":"Edit (name, products, message)",
+    "Modifier la prescription":"Edit the prescription",
+    "Affiché à votre client quand il ouvre le lien.":"Shown to your client when they open the link.",
+    "Ajouter des produits":"Add products",
+    "＋ Ajouter des produits":"＋ Add products",
+    "Ajoutez ce que vous recommandez à votre client.":"Add what you recommend to your client.",
+    "Aucun produit pour l'instant.":"No products yet.",
+    "Créer et partager":"Create and share",
+    "MESSAGE À VOTRE CLIENT":"MESSAGE TO YOUR CLIENT",
+    "NOM DE LA PRESCRIPTION":"PRESCRIPTION NAME",
+    "Ex : À prendre après chaque séance, pendant 4 semaines.":"e.g. Take after each session, for 4 weeks.",
+    "Rechercher un produit…":"Search for a product…",
+    "PRODUITS":"PRODUCTS",
+    "Panier au prix public":"Cart at retail price",
+    "Remise client (10 %)":"Client discount (10%)",
+    "RÉCAPITULATIF":"SUMMARY",
+    "Votre commission estimée":"Your estimated commission",
+    "Votre client paie":"Your client pays",
+    "Ajoutez au moins un produit":"Add at least one product",
+    "Ajoutez au moins un produit avant de partager":"Add at least one product before sharing",
+    "Prescription créée 🎉":"Prescription created 🎉",
+    "Prescription enregistrée ✓":"Prescription saved ✓",
+    "Réactivez la prescription pour la partager":"Reactivate the prescription to share it",
+    "⚠ En rupture, retiré du panier client":"⚠ Out of stock, removed from the client cart",
+
+    /* Partage */
+    "Partager la prescription":"Share the prescription",
+    "Partager mon code":"Share my code",
+    "Partager…":"Share…",
+    "Faites-le scanner en rendez-vous, ou imprimez-le pour votre cabinet.":"Have it scanned during appointments, or print it for your practice.",
+    "LIEN DE PRESCRIPTION":"PRESCRIPTION LINK",
+    "LIEN":"LINK",
+
+    /* Code promo / paiements */
+    "COPIÉ ✓":"COPIED ✓",
+    "✓ Copié !":"✓ Copied!",
+    "⧉ Copier":"⧉ Copy",
+    "Code MARIE-NM10 copié !":"Code MARIE-NM10 copied!",
+    "Code MARIE-NM10 copié dans le presse-papier":"Code MARIE-NM10 copied to clipboard",
+
+    /* Notifications / chat */
+    "Bêta-Alanine Carnosyn® vient d'être ajouté par la marque.":"Beta-Alanine Carnosyn® has just been added by the brand.",
+    "Collagène Peptides Peptan® — commission de $9.80 en attente de validation.":"Peptan® Collagen Peptides — $9.80 commission pending validation.",
+    "Overnight Oats — commission de $3.90 validée.":"Overnight Oats — $3.90 commission validated.",
+    "Bonjour Marie ! Notre nouvelle Bêta-Alanine Carnosyn® vient d'arriver au catalogue 🎉":"Hi Marie! Our new Beta-Alanine Carnosyn® has just landed in the catalog 🎉",
+    "Super ! Elle est déjà dispo pour les prescriptions ?":"Great! Is it already available for prescriptions?",
+    "Parfait, je le mets dans ma prescription « Post-Training Recovery » alors. Une question : le client peut cumuler mon code promo avec les promos du site ?":"Perfect, I’ll add it to my “Post-Training Recovery” prescription then. Quick question: can the client combine my promo code with site promotions?",
+
+    /* Wishlist */
+    "Ajoutez des produits depuis le catalogue avec le cœur.":"Add products from the catalog with the heart.",
+    "Aucun favori pour l'instant.":"No favorites yet.",
+    "Détail de la vente (Mes stats)":"Sale details (My stats)",
+    "Facultatif":"Optional",
+    "Suivant":"Next",
+    "Commencer":"Get started",
+    "Passer":"Skip",
+    "Aujourd'hui":"Today",
+    "OU DIRECTEMENT":"OR DIRECTLY",
+    "SAVEURS DISPONIBLES":"AVAILABLE FLAVORS"
+  };
+  Object.keys(EXTRA).forEach(function(k){ DICT[k] = EXTRA[k]; });
+
+  var ORIGIN = { "taux standard du programme":"standard program rate", "commission bonifiée sur ce produit":"boosted commission on this product" };
+  function origin(o){ if(ORIGIN[o]){ return ORIGIN[o]; } var m = o.match(/^taux de la collection (.+)$/); return m ? (DICT[m[1]] || m[1]) + " collection rate" : o; }
+  [
+    [/^Défi Hyrox : (\d+) ventes en (\S+)$/, function(m){ return "Hyrox Challenge: " + m[1] + " sales in " + month(m[2]); }],
+    [/^Paiement de (\S+)$/, function(m){ return month(m[1]) + " payout"; }],
+    [/^Paiement d'(\S+)$/, function(m){ return month(m[1]) + " payout"; }],
+    [/^(\d+) paiements?$/, function(m){ return m[1] + (m[1] === "1" ? " payout" : " payouts"); }],
+    [/^Référence : (\S+) · Demandé le (\d+) (\S+) · Payé le (\d+) (\S+) (\d{4})$/, function(m){ return "Reference: " + m[1] + " · Requested on " + month(m[3]) + " " + m[2] + " · Paid on " + month(m[5]) + " " + m[4] + ", " + m[6]; }],
+    [/^(\d+(?:[.,]\d+)?) % du prix HT payé par votre client après sa remise de (\d+) % \((.+)\)\.$/, function(m){ return m[1] + "% of the pre-tax price paid by your client after their " + m[2] + "% discount (" + origin(m[3]) + ")."; }],
+    [/^Calculée sur le montant HT payé par votre client, au taux de chaque produit \((\d+) % par défaut\)\. Elle vous est attribuée à chaque commande passée via ce lien\.$/, "Calculated on the pre-tax amount paid by your client, at each product’s rate ($1% by default). It’s credited to you for every order placed through this link."],
+    [/^(.+?) ajouté\(e\) à vos clients ✓$/, "$1 added to your clients ✓"],
+    [/^(.+?) supprimé\(e\) de vos clients$/, "$1 removed from your clients"],
+    [/^Ajouté à « (.+) » ✓$/, "Added to “$1” ✓"],
+    [/^Quantité augmentée dans « (.+) » ✓$/, "Quantity increased in “$1” ✓"],
+    [/^« (.+) » créée — produit ajouté ✓$/, "“$1” created — product added ✓"],
+    [/^« (.+) » créée ✓ — ajoutez des produits depuis le Catalogue$/, "“$1” created ✓ — add products from the Catalog"],
+    [/^« (.+) » créée ✓$/, "“$1” created ✓"],
+    [/^« (.+) » retiré$/, function(m){ return "“" + (DICT[m[1]] || m[1]) + "” removed"; }],
+    [/^« (.+) » supprimée$/, "“$1” deleted"],
+    [/^\+ (\d+) autres? · Tout voir$/, "+ $1 more · See all"],
+    [/^Détail de la vente — à venir$/, "Sale details — coming soon"],
+    [/^Détail de la vente \(Mes stats\)$/, "Sale details (My stats)"],
+    [/^MARIE-NM10 · (\d+) dernières commandes$/, "MARIE-NM10 · last $1 orders"],
+    [/^(\d+) produits?((?: · désactivée)?)((?: · déjà inclus)?)$/, function(m){ return m[1] + (m[1] === "1" ? " product" : " products") + (m[2] ? " · disabled" : "") + (m[3] ? " · already included" : ""); }],
+    [/^(\d+) produits? · (\d+) références?$/, function(m){ return m[1] + (m[1] === "1" ? " product" : " products") + " · " + m[2] + (m[2] === "1" ? " item" : " items"); }],
+    [/^(.+) · (\d+) prescriptions?$/, function(m){ return (DICT[m[1]] || m[1]) + " · " + m[2] + (m[2] === "1" ? " prescription" : " prescriptions"); }],
+    [/^\+(.+) \/ unité · (.+)$/, "+$1 / unit · $2"],
+    [/^MARIE-NM10 · −(\d+) % pour vos clients$/, "MARIE-NM10 · −$1% for your clients"],
+    [/^(\d+) j$/, "$1d"],
+    [/^Chocolat$/, "Chocolate"],
+    [/^Ex : (.+)$/, function(m){ return DICT[m[0]] || ("e.g. " + translateEN(m[1])); }],
+    [/^Double chocolat$/, "Double chocolate"]
+  ].reverse().forEach(function(r){ RULES.unshift(r); });
+
   /* Fragments substitués à l'intérieur des chaînes dynamiques */
   var SUBSTR = [];
   Object.keys(DICT).forEach(function(k){
@@ -507,8 +767,11 @@
   }
 
   /* ---------- Application au DOM ---------- */
-  var lang = "fr";
-  try{ lang = localStorage.getItem("proto_lang") || "fr"; }catch(e){}
+  var lang = "en";
+  /* Anglais par défaut ; une langue mémorisée n'est reprise que si elle a été choisie explicitement */
+  /* App en anglais uniquement */
+  lang = "en";
+  try{ localStorage.setItem("proto_lang", "en"); }catch(e){}
   var muting = false;
 
   function processTextNode(node){
@@ -566,7 +829,7 @@
 
   window.addEventListener("message", function(e){
     var d = e.data || {};
-    if(d.lang === "fr" || d.lang === "en"){ applyLang(d.lang); }
+    /* langue figée en anglais */
   });
 
   function boot(){
@@ -577,4 +840,5 @@
   else{ boot(); }
 
   window.__protoLang = function(){ return lang; };
+
 })();

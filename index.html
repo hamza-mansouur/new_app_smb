@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
@@ -16,12 +16,12 @@
 <script src="pwa.js" defer></script>
 <style>html,body{margin:0;height:100%;background:#0F0F15}</style>
 <script>
-  /* Options : index.html?lang=en et/ou ?theme=light, mémorisées sur le téléphone */
+  /* Option : index.html?theme=light, mémorisée sur le téléphone */
   (function(){
     var p = new URLSearchParams(location.search);
     try{
-      var l = p.get("lang"), t = p.get("theme");
-      if(l === "fr" || l === "en"){ localStorage.setItem("proto_lang", l); }
+      var t = p.get("theme");
+      localStorage.setItem("proto_lang", "en");
       if(t === "dark" || t === "light"){ localStorage.setItem("nm_theme", t); }
       if((localStorage.getItem("nm_theme") || "dark") === "light"){ document.documentElement.classList.remove("dark"); }
     }catch(e){}

@@ -77,7 +77,7 @@
       + '<button class="shr-x" id="shrX" aria-label="Fermer">✕</button></div>'
       + '<div class="shr-seg"><button id="shrSegSend" class="on">Envoyer</button><button id="shrSegQr">QR code</button></div>'
       + '<div id="shrSend">'
-      +   '<div class="shr-msg"><div class="lb">MESSAGE ENVOYÉ</div><div class="tx" id="shrMsg"></div></div>'
+      +   '<div class="shr-msg"><div class="lb">MESSAGE SENT</div><div class="tx" id="shrMsg"></div></div>'
       +   '<button class="shr-native" id="shrNative">' + IC.share + ' Partager…</button>'
       +   '<div class="shr-or">OU DIRECTEMENT</div>'
       +   '<div class="shr-grid">'
@@ -91,7 +91,7 @@
       +   '<div class="shr-qrbox"><div id="shrQrSvg"></div><div class="shr-qrlogo" id="shrQrLogo">' + LOGO + '</div></div>'
       +   '<div class="shr-url" id="shrUrl"></div>'
       +   '<div class="shr-hint" id="shrHint">Faites-le scanner en rendez-vous, ou imprimez-le pour votre cabinet.</div>'
-      +   '<div class="shr-row"><button class="shr-btn" id="shrDl">Télécharger</button><button class="shr-btn pri" id="shrQrShare">Partager le QR</button></div>'
+      +   '<div class="shr-row"><button class="shr-btn" id="shrDl">Download</button><button class="shr-btn pri" id="shrQrShare">Share QR</button></div>'
       + '</div>'
       + '</div>';
     host.appendChild(ov); host.appendChild(sh);
@@ -143,27 +143,27 @@
     a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" style="background:#fff"'));
     a.download = "qr-" + (cur.slug || "prescription") + ".svg";
     document.body.appendChild(a); a.click(); a.remove();
-    say("QR code téléchargé ✓");
+    say("QR code downloaded ✓");
   }
 
   function nativeShare(){
     if(navigator.share){
       navigator.share({ title:cur.title, text:cur.message, url:fullUrl() })
-        .then(function(){ done("Partagé ✓"); })
+        .then(function(){ done("Shared ✓"); })
         .catch(function(){});
     } else {
       /* Prototype desktop : la feuille native n'existe que sur mobile */
-      say("Ouvre la feuille de partage du téléphone (iOS / Android)");
+      say("Opens the phone’s share sheet (iOS / Android)");
     }
   }
 
   function channel(c){
     var t = encodeURIComponent(text());
-    if(c === "wa"){ window.open("https://wa.me/?text=" + t, "_blank"); done("Ouverture de WhatsApp…"); }
-    if(c === "sms"){ window.location.href = "sms:?&body=" + t; done("Ouverture des messages…"); }
-    if(c === "mail"){ window.location.href = "mailto:?subject=" + encodeURIComponent(cur.title) + "&body=" + t; done("Ouverture de l'e-mail…"); }
+    if(c === "wa"){ window.open("https://wa.me/?text=" + t, "_blank"); done("Opening WhatsApp…"); }
+    if(c === "sms"){ window.location.href = "sms:?&body=" + t; done("Opening Messages…"); }
+    if(c === "mail"){ window.location.href = "mailto:?subject=" + encodeURIComponent(cur.title) + "&body=" + t; done("Opening email…"); }
     if(c === "copy"){
-      var ok = function(){ done("Lien copié ✓"); };
+      var ok = function(){ done("Link copied ✓"); };
       if(navigator.clipboard){ navigator.clipboard.writeText(text()).then(ok, ok); } else { ok(); }
     }
   }
@@ -191,11 +191,11 @@
 
   /* Raccourci : partager une prescription du store */
   function prescription(p, extra){
-    var lines = ["Voici la sélection que je vous recommande : « " + p.name + " »."];
+    var lines = ["Here’s the selection I recommend for you: “" + p.name + "”."];
     if(p.note){ lines.push(p.note); }
-    lines.push("Votre remise de " + window.SMB.RULES.clientDiscount + " % est déjà appliquée au panier.");
+    lines.push("Your " + window.SMB.RULES.clientDiscount + "% discount is already applied to the cart.");
     open(Object.assign({
-      title: "Partager la prescription",
+      title: "Share the prescription",
       subtitle: p.name,
       url: window.SMB.url(p),
       slug: p.id,

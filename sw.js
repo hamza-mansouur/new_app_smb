@@ -1,5 +1,5 @@
 /* ===== NM Squad, service worker ===== */
-const VERSION = "nm-squad-v1";
+const VERSION = "nm-squad-v5";
 const FONT_CACHE = "nm-squad-fonts";
 const PRECACHE = [
   "./",
@@ -140,7 +140,18 @@ self.addEventListener("fetch", function(e){
 
   if(req.headers.get("range")){ e.respondWith(rangeResponse(req)); return; }
 
-  /* Fichiers du prototype : cache d'abord (les paramètres ?view= / ?id= sont ignorés) */
+  /* Pages, scripts, styles et manifest : réseau d'abord pour toujours avoir la dernière version, cache si hors ligne */
+  if(/\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")){
+    e.respondWith(
+      fetch(req).then(function(res){
+        if(res.ok){ const copy = res.clone(); caches.open(VERSION).then(function(c){ c.put(req, copy); }); }
+        return res;
+      }).catch(function(){ return caches.match(req, { ignoreSearch:true }); })
+    );
+    return;
+  }
+
+  /* Images et vidéos : cache d'abord */
   e.respondWith(
     caches.match(req, { ignoreSearch:true }).then(function(hit){
       return hit || fetch(req).then(function(res){

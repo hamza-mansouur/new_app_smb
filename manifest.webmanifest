@@ -1,8 +1,8 @@
 {
   "name": "NM Squad",
   "short_name": "NM Squad",
-  "description": "NM Squad, l'app des prescripteurs Nutrimuscle",
-  "lang": "fr",
+  "description": "NM Squad, the Nutrimuscle prescriber app",
+  "lang": "en",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

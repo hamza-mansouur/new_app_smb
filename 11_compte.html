@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
@@ -337,12 +337,6 @@
         <div class="r-label">Notifications</div>
         <div class="chev">›</div>
       </div>
-      <div class="row" onclick="openSheet('langSheet')">
-        <div class="r-ic">🌐</div>
-        <div class="r-label">Langue</div>
-        <div class="r-val" id="langVal">Français</div>
-        <div class="chev">›</div>
-      </div>
     </div>
 
     <!-- Sécurité -->
@@ -438,16 +432,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Langue -->
-  <div class="sheet" id="langSheet">
-    <div class="sheet-grab"></div>
-    <div class="sheet-scroll">
-      <div class="sheet-title">Langue</div>
-      <div class="lang-opt sel" onclick="setLang(this, 'Français')">🇫🇷 Français <div class="radio"></div></div>
-      <div class="lang-opt" onclick="setLang(this, 'English')">🇬🇧 English <div class="radio"></div></div>
-      <div class="lang-opt" onclick="setLang(this, 'Español')">🇪🇸 Español <div class="radio"></div></div>
-    </div>
   </div>
 
   <!-- Gamification -->
@@ -502,7 +486,7 @@
   }
   function closeAll(){
     document.getElementById("overlay").classList.remove("open");
-    ["notifSheet","langSheet","gamiSheet"].forEach(function(id){
+    ["notifSheet","gamiSheet"].forEach(function(id){
       document.getElementById(id).classList.remove("open");
     });
   }
